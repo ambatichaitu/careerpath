@@ -44,7 +44,7 @@ from recommendation_engine import RecommendationEngine, is_skill_match, build_ro
 app = FastAPI(
     title="CareerPath Recommendation & Guidance API",
     description="Backend API providing Firebase-authenticated access to O*NET role matching, resume parsing, and interactive AI career advising.",
-    version="2.4.1"
+    version="2.5.0"
 )
 
 @app.exception_handler(DatabaseUnavailableError)
@@ -223,7 +223,7 @@ def root():
     db_status = check_db_health()
     return {
         "app": "CareerPath Recommendation & Guidance API",
-        "version": "2.4.1",
+        "version": "2.5.0",
         "status": "online",
         "auth_provider": "Firebase Authentication",
         "database_provider": db_status["provider"],
@@ -721,7 +721,8 @@ def get_career_recommendations(
                 role=matched_target,
                 student_skills=skills,
                 academic_year=academic_year,
-                role_index=matched_target.get("role_id")
+                role_index=matched_target.get("role_id"),
+                interest_domain=effective_domain,
             )
 
     return {
@@ -815,6 +816,15 @@ def get_role_skill_gap_analysis(
     if not skills:
         skills = get_student_skills(auth_user.uid)
 
+    interests = (profile.get("interests") or []) if profile else []
+    if not interests:
+        interests = get_student_interests(auth_user.uid)
+    effective_domain = (
+        interests[0]
+        if interests
+        else (profile.get("interest_domain") if profile else None)
+    )
+
     raw_year = profile.get("academic_year", 1) if profile else 1
     try:
         academic_year = int(str(raw_year).split()[0])
@@ -825,7 +835,8 @@ def get_role_skill_gap_analysis(
         role=r,
         student_skills=skills,
         academic_year=academic_year,
-        role_index=r.get("role_id")
+        role_index=r.get("role_id"),
+        interest_domain=effective_domain,
     )
 
     return {
@@ -834,12 +845,28 @@ def get_role_skill_gap_analysis(
         "onet_code": match_data["onet_code"],
         "title": match_data["title"],
         "match_score": match_data["match_score"],
+        "readiness_score": match_data["readiness_score"],
         "matched_skills": match_data["matched_skills"],
         "missing_skills": match_data["missing_skills"],
         "foundational_skills": match_data["foundational_skills"],
         "recommended_next_skills": match_data["recommended_next_skills"],
         "in_demand_skills": match_data["in_demand_skills"],
-        "explanation": match_data["explanation"]
+        "explanation": match_data["explanation"],
+        "total_required_skills": match_data["total_required_skills"],
+        "matched_skill_count": match_data["matched_skill_count"],
+        "missing_skill_count": match_data["missing_skill_count"],
+        "skill_coverage_percent": match_data["skill_coverage_percent"],
+        "coverage_available": match_data["coverage_available"],
+        "matched_skill_weight": match_data["matched_skill_weight"],
+        "total_required_skill_weight": match_data["total_required_skill_weight"],
+        "matched_skill_details": match_data["matched_skill_details"],
+        "priority_missing_skills": match_data["priority_missing_skills"],
+        "has_priority_differentiation": match_data["has_priority_differentiation"],
+        "priority_explanation": match_data["priority_explanation"],
+        "domain_relevance": match_data["domain_relevance"],
+        "score_breakdown": match_data["score_breakdown"],
+        "recommendation_explanation": match_data["recommendation_explanation"],
+        "is_fallback_match": match_data["is_fallback_match"],
     }
 
 @app.get("/api/v1/job-roles/{role_id}/resources")

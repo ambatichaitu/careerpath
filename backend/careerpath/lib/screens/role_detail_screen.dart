@@ -5,6 +5,8 @@ import '../models/models.dart';
 import '../services/api_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/career_chat_sheet.dart';
+import '../widgets/score_breakdown_dialog.dart';
+import '../widgets/skill_gap_section.dart';
 
 class RoleDetailScreen extends StatefulWidget {
   final JobRole role;
@@ -23,6 +25,7 @@ class RoleDetailScreen extends StatefulWidget {
 class _RoleDetailScreenState extends State<RoleDetailScreen> {
   bool _isTargetCareer = false;
   bool _isSavingSelection = false;
+  final GlobalKey _roadmapSectionKey = GlobalKey();
 
   @override
   void initState() {
@@ -183,37 +186,58 @@ class _RoleDetailScreenState extends State<RoleDetailScreen> {
                         ),
                       ),
                       const SizedBox(width: 14),
-                      Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          SizedBox(
-                            width: 58,
-                            height: 58,
-                            child: CircularProgressIndicator(
-                              value: widget.role.readinessScore / 100,
-                              backgroundColor: scoreColor.withValues(alpha: 0.15),
-                              valueColor: AlwaysStoppedAnimation<Color>(scoreColor),
-                              strokeWidth: 5,
-                            ),
-                          ),
-                          Column(
+                      Tooltip(
+                        message: 'How is your match score calculated?',
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(32),
+                          onTap: () => showScoreBreakdownDialog(context, widget.role),
+                          child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Text(
-                                '${widget.role.readinessScore}%',
-                                style: AppTheme.fontHeading(
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 13,
-                                  color: scoreColor,
-                                ),
+                              Stack(
+                                alignment: Alignment.center,
+                                children: [
+                                  SizedBox(
+                                    width: 58,
+                                    height: 58,
+                                    child: CircularProgressIndicator(
+                                      value: widget.role.readinessScore / 100,
+                                      backgroundColor: scoreColor.withValues(alpha: 0.15),
+                                      valueColor: AlwaysStoppedAnimation<Color>(scoreColor),
+                                      strokeWidth: 5,
+                                    ),
+                                  ),
+                                  Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        '${widget.role.readinessScore}%',
+                                        style: AppTheme.fontHeading(
+                                          fontWeight: FontWeight.w800,
+                                          fontSize: 13,
+                                          color: scoreColor,
+                                        ),
+                                      ),
+                                      Text(
+                                        'Match',
+                                        style: AppTheme.fontBody(fontSize: 9, color: AppTheme.textMuted),
+                                      ),
+                                    ],
+                                  ),
+                                ],
                               ),
+                              const SizedBox(height: 2),
                               Text(
-                                'Match',
-                                style: AppTheme.fontBody(fontSize: 9, color: AppTheme.textMuted),
+                                'Score info',
+                                style: AppTheme.fontBody(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppTheme.primaryIndigo,
+                                ),
                               ),
                             ],
                           ),
-                        ],
+                        ),
                       ),
                     ],
                   ),
@@ -281,191 +305,143 @@ class _RoleDetailScreenState extends State<RoleDetailScreen> {
   // -------------------------------------------------------------
   // TAB 1: Skills & Skill Gap Analysis
   // -------------------------------------------------------------
+  void _scrollToRoadmapSection() {
+    final targetContext = _roadmapSectionKey.currentContext;
+    if (targetContext != null) {
+      Scrollable.ensureVisible(
+        targetContext,
+        duration: const Duration(milliseconds: 350),
+        curve: Curves.easeInOut,
+      );
+    }
+  }
+
   Widget _buildSkillsRoadmapTab() {
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 80),
-      children: [
-        // Match Explanation Banner
-        if (widget.role.explanation != null && widget.role.explanation!.isNotEmpty) ...[
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: AppTheme.primaryIndigo.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppTheme.primaryIndigo.withValues(alpha: 0.2)),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(Icons.analytics_rounded, size: 20, color: AppTheme.primaryIndigo),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    widget.role.explanation!,
-                    style: AppTheme.fontBody(
-                        fontSize: 13, color: AppTheme.textPrimary, height: 1.4, fontWeight: FontWeight.w500),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-        ],
-
-        // Priority Next Skills
-        if (widget.role.recommendedNextSkills.isNotEmpty) ...[
-          Text(
-            'Recommended Next Skills to Learn (Priority Order)',
-            style: AppTheme.fontHeading(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.textPrimary),
-          ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: widget.role.recommendedNextSkills.asMap().entries.map((entry) {
-              final idx = entry.key;
-              final skill = entry.value;
-              return Chip(
-                avatar: CircleAvatar(
-                  radius: 10,
-                  backgroundColor: AppTheme.primaryIndigo,
-                  child: Text('${idx + 1}',
-                      style: const TextStyle(fontSize: 10, color: Colors.white, fontWeight: FontWeight.bold)),
-                ),
-                label: Text(skill),
-                backgroundColor: AppTheme.primaryIndigo.withValues(alpha: 0.1),
-                labelStyle: AppTheme.fontBody(
-                    fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.primaryIndigo),
-                side: BorderSide(color: AppTheme.primaryIndigo.withValues(alpha: 0.2)),
-              );
-            }).toList(),
-          ),
-          const SizedBox(height: 20),
-        ],
-
-        // Missing Skills (To Gain)
-        Text(
-          'Missing Skills & Tools (${widget.role.missingSkills.length})',
-          style: AppTheme.fontHeading(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.textPrimary),
-        ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: widget.role.missingSkills.isEmpty
-              ? [Text('All required technical skills matched!', style: AppTheme.fontBody(color: AppTheme.accentEmerald))]
-              : widget.role.missingSkills.map((s) {
-                  return Chip(
-                    avatar: const Icon(Icons.add_circle_outline, size: 14, color: Color(0xFF92400E)),
-                    label: Text(s),
-                    backgroundColor: const Color(0xFFFEF3C7),
-                    labelStyle: AppTheme.fontBody(
-                        fontSize: 12, fontWeight: FontWeight.w600, color: const Color(0xFF92400E)),
-                    side: const BorderSide(color: Color(0xFFFDE68A)),
-                  );
-                }).toList(),
-        ),
-        const SizedBox(height: 20),
-
-        // Matched Skills
-        Text(
-          'Skills You Already Master (${widget.role.matchedSkills.length})',
-          style: AppTheme.fontHeading(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.textPrimary),
-        ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: widget.role.matchedSkills.isEmpty
-              ? [
-                  Text('No direct skill matches yet. Complete Year 1-2 courses!',
-                      style: AppTheme.fontBody(color: AppTheme.textMuted))
-                ]
-              : widget.role.matchedSkills.map((s) {
-                  return Chip(
-                    avatar: const Icon(Icons.check_circle_rounded, size: 14, color: Color(0xFF065F46)),
-                    label: Text(s),
-                    backgroundColor: const Color(0xFFD1FAE5),
-                    labelStyle: AppTheme.fontBody(
-                        fontSize: 12, fontWeight: FontWeight.w600, color: const Color(0xFF065F46)),
-                    side: const BorderSide(color: Color(0xFFA7F3D0)),
-                  );
-                }).toList(),
-        ),
-        const SizedBox(height: 20),
-
-        // Essential Core Skills
-        if (widget.role.essentialSkills.isNotEmpty) ...[
-          Text(
-            'Foundational Core Competencies',
-            style: AppTheme.fontHeading(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.textPrimary),
-          ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: widget.role.essentialSkills.map((s) {
-              return Chip(
-                label: Text(s),
-                backgroundColor: const Color(0xFFF1F5F9),
-                labelStyle: AppTheme.fontBody(fontSize: 12, color: AppTheme.textSecondary),
-                side: const BorderSide(color: AppTheme.borderLight),
-              );
-            }).toList(),
-          ),
-          const SizedBox(height: 20),
-        ],
-
-        // Year-Aware Roadmap Timeline
-        const Divider(height: 28),
-        Text(
-          'Year ${widget.userProfile.academicYear} Action Roadmap',
-          style: AppTheme.fontHeading(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.textPrimary),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          'Combines O*NET skill-gap priorities with academic-year milestone templates.',
-          style: AppTheme.fontBody(fontSize: 12, color: AppTheme.textMuted),
-        ),
-        const SizedBox(height: 10),
-        ...widget.role.roadmap.asMap().entries.map((entry) {
-          final idx = entry.key;
-          final step = entry.value;
-          return Container(
-            margin: const EdgeInsets.only(bottom: 10),
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: AppTheme.surfaceWhite,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppTheme.borderLight),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                CircleAvatar(
-                  radius: 12,
-                  backgroundColor: AppTheme.primaryIndigo.withValues(alpha: 0.12),
-                  child: Text(
-                    '${idx + 1}',
-                    style: AppTheme.fontBody(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: AppTheme.primaryIndigo,
+    return Builder(
+      builder: (tabContext) => SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 80),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+          // Match Explanation Banner
+          if (widget.role.explanation != null && widget.role.explanation!.isNotEmpty) ...[
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppTheme.primaryIndigo.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppTheme.primaryIndigo.withValues(alpha: 0.2)),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(Icons.analytics_rounded, size: 20, color: AppTheme.primaryIndigo),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      widget.role.explanation!,
+                      style: AppTheme.fontBody(
+                          fontSize: 13, color: AppTheme.textPrimary, height: 1.4, fontWeight: FontWeight.w500),
                     ),
                   ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
+
+          // Enhanced Skill-Gap Analysis Section
+          SkillGapSection(
+            key: ValueKey('skill_gap_${widget.role.onetCode}_${widget.role.readinessScore}_${widget.userProfile.skills.length}'),
+            role: widget.role,
+            userProfile: widget.userProfile,
+            onExploreRoadmap: _scrollToRoadmapSection,
+            onExploreCourses: () => DefaultTabController.of(tabContext).animateTo(1),
+          ),
+          const SizedBox(height: 20),
+
+          // Essential Core Skills
+          if (widget.role.essentialSkills.isNotEmpty) ...[
+            Text(
+              'Foundational Core Competencies',
+              style: AppTheme.fontHeading(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.textPrimary),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: widget.role.essentialSkills.map((s) {
+                return Chip(
+                  label: Text(s),
+                  backgroundColor: const Color(0xFFF1F5F9),
+                  labelStyle: AppTheme.fontBody(fontSize: 12, color: AppTheme.textSecondary),
+                  side: const BorderSide(color: AppTheme.borderLight),
+                );
+              }).toList(),
+            ),
+            const SizedBox(height: 20),
+          ],
+
+          // Year-Aware Roadmap Timeline
+          const Divider(height: 28),
+          Container(
+            key: _roadmapSectionKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Year ${widget.userProfile.academicYear} Action Roadmap',
+                  style: AppTheme.fontHeading(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.textPrimary),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    step,
-                    style: AppTheme.fontBody(fontSize: 13, color: AppTheme.textPrimary, height: 1.4),
-                  ),
+                const SizedBox(height: 4),
+                Text(
+                  'Combines O*NET skill-gap priorities with academic-year milestone templates.',
+                  style: AppTheme.fontBody(fontSize: 12, color: AppTheme.textMuted),
                 ),
+                const SizedBox(height: 10),
+                ...widget.role.roadmap.asMap().entries.map((entry) {
+                  final idx = entry.key;
+                  final step = entry.value;
+                  return Container(
+                    margin: const EdgeInsets.only(bottom: 10),
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AppTheme.surfaceWhite,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppTheme.borderLight),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        CircleAvatar(
+                          radius: 12,
+                          backgroundColor: AppTheme.primaryIndigo.withValues(alpha: 0.12),
+                          child: Text(
+                            '${idx + 1}',
+                            style: AppTheme.fontBody(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: AppTheme.primaryIndigo,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            step,
+                            style: AppTheme.fontBody(fontSize: 13, color: AppTheme.textPrimary, height: 1.4),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }),
               ],
             ),
-          );
-        }),
-      ],
+          ),
+        ],
+        ),
+      ),
     );
   }
 

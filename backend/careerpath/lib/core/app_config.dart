@@ -5,7 +5,7 @@ import 'package:http/http.dart' as http;
 /// Provides platform-aware, physical-device-compatible, and build-configurable environment constants.
 class AppConfig {
   static const String appName = 'CareerPath';
-  static const String appVersion = '1.0.0';
+  static const String appVersion = '2.5.0';
 
   // Support build-time overrides:
   // e.g. flutter run --dart-define=BACKEND_URL=https://api.careerpath.example.com

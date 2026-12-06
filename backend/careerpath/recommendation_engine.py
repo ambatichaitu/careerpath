@@ -247,13 +247,95 @@ def prioritize_skills_to_learn(missing_skills: List[str], in_demand_skills: List
 
     return high_priority + normal_priority
 
+def _format_skill_list_phrase(
+    skills: List[str],
+    limit: int = 3,
+    include_remaining: bool = True,
+) -> str:
+    """Formats up to `limit` skills into a natural comma/and phrase with optional remainder note."""
+    if not skills:
+        return ""
+    shown = [s.strip() for s in skills[:limit] if s and s.strip()]
+    if not shown:
+        return ""
+    if len(shown) == 1:
+        base = shown[0]
+    elif len(shown) == 2:
+        base = f"{shown[0]} and {shown[1]}"
+    else:
+        base = f"{', '.join(shown[:-1])}, and {shown[-1]}"
+    remaining = len(skills) - len(shown)
+    if include_remaining and remaining > 0:
+        return f"{base} (+{remaining} more)"
+    return base
+
+
 class RecommendationEngine:
+    @staticmethod
+    def _build_domain_relevance(
+        role: Dict[str, Any],
+        interest_domain: Optional[str],
+        is_fallback_match: bool,
+    ) -> Dict[str, Any]:
+        """Builds structured domain-fit metadata without conflating domain filtering with score weight."""
+        clean_domain = (interest_domain or "").strip()
+        lower_domain = clean_domain.lower()
+
+        if is_fallback_match:
+            return {
+                "status": "fallback",
+                "label": "Broader catalog exploration result",
+                "detail": (
+                    f"Shown as a general O*NET catalog suggestion ranked by your skills because "
+                    f"no roles matched your '{clean_domain}' filter directly."
+                    if clean_domain
+                    else "Shown from the general O*NET career catalog ranked by your skills."
+                ),
+                "is_direct_domain_match": False,
+                "is_fallback_match": True,
+                "selected_domain": clean_domain or None,
+            }
+
+        if not clean_domain or lower_domain == "all":
+            return {
+                "status": "all_domains",
+                "label": "General O*NET catalog match",
+                "detail": "Evaluated across all career domains in the O*NET catalog.",
+                "is_direct_domain_match": False,
+                "is_fallback_match": False,
+                "selected_domain": clean_domain or None,
+            }
+
+        if RecommendationEngine._matches_domain(role, lower_domain):
+            return {
+                "status": "direct_match",
+                "label": f"Matches your selected {clean_domain} career domain",
+                "detail": f"This occupation belongs to the {clean_domain} domain filter.",
+                "is_direct_domain_match": True,
+                "is_fallback_match": False,
+                "selected_domain": clean_domain,
+            }
+
+        return {
+            "status": "broader_exploration",
+            "label": "Alternative career exploration suggestion",
+            "detail": (
+                f"This occupation is outside your '{clean_domain}' domain filter and is presented "
+                f"for broader career exploration."
+            ),
+            "is_direct_domain_match": False,
+            "is_fallback_match": False,
+            "selected_domain": clean_domain,
+        }
+
     @staticmethod
     def match_role(
         role: Dict[str, Any],
         student_skills: List[str],
         academic_year: int = 1,
-        role_index: Optional[int] = None
+        role_index: Optional[int] = None,
+        interest_domain: Optional[str] = None,
+        is_fallback_match: bool = False,
     ) -> Dict[str, Any]:
         """
         Evaluates a single career role against a student's profile.
@@ -282,6 +364,13 @@ class RecommendationEngine:
 
         in_demand_norms = {normalize_skill(s) for s in in_demand_skills if s}
 
+        # Canonical deduplicated skill tracking for Skill Coverage & Explanation consistency
+        unique_matched_skills: List[str] = []
+        unique_missing_skills: List[str] = []
+        matched_skill_details: List[Dict[str, Any]] = []
+        raw_missing_details: List[Dict[str, Any]] = []
+        seen_req_norms = set()
+
         for r_skill in req_skills:
             if not r_skill:
                 continue
@@ -298,18 +387,118 @@ class RecommendationEngine:
             else:
                 missing_skills.append(r_skill)
 
-        # Calculate bounded percentage score
+            if r_norm and r_norm not in seen_req_norms:
+                seen_req_norms.add(r_norm)
+                is_in_demand = r_norm in in_demand_norms
+                if is_matched:
+                    unique_matched_skills.append(r_skill)
+                    matched_skill_details.append({
+                        "skill": r_skill,
+                        "status": "matched",
+                        "weight": weight,
+                        "is_in_demand": is_in_demand,
+                    })
+                else:
+                    unique_missing_skills.append(r_skill)
+                    raw_missing_details.append({
+                        "skill": r_skill,
+                        "status": "missing",
+                        "weight": weight,
+                        "is_in_demand": is_in_demand,
+                    })
+
+        # Calculate bounded weighted recommendation score
         if total_weight > 0.0:
             raw_score = (matched_weight / total_weight) * 100.0
             readiness_score = int(round(min(100.0, max(0.0, raw_score))))
         else:
             readiness_score = 0
 
-        # Prioritize learning order
+        # Canonical unweighted skill coverage across unique required skills
+        total_required_count = len(unique_matched_skills) + len(unique_missing_skills)
+        matched_skill_count = len(unique_matched_skills)
+        missing_skill_count = len(unique_missing_skills)
+        coverage_available = total_required_count > 0
+        skill_coverage_percent: Optional[float] = (
+            round((matched_skill_count / total_required_count) * 100.0, 1)
+            if coverage_available
+            else None
+        )
+
+        # Evidence-based learning priority (only differentiate when O*NET in_demand_skills exist for this role)
+        has_priority_differentiation = any(
+            (normalize_skill(s) in in_demand_norms)
+            for s in (unique_matched_skills + unique_missing_skills)
+        )
+        if has_priority_differentiation:
+            sorted_missing_details = sorted(
+                raw_missing_details,
+                key=lambda item: (-float(item["weight"]), item["skill"].lower()),
+            )
+            priority_missing_skills = [
+                {
+                    "skill": item["skill"],
+                    "status": "missing",
+                    "priority_label": "High Priority" if item["is_in_demand"] else "Standard Priority",
+                    "priority_rank": idx + 1,
+                    "weight": item["weight"],
+                    "is_in_demand": item["is_in_demand"],
+                    "reason": (
+                        "O*NET In-Demand skill (1.5x score weight)"
+                        if item["is_in_demand"]
+                        else "Required technical skill (1.0x score weight)"
+                    ),
+                }
+                for idx, item in enumerate(sorted_missing_details)
+            ]
+            priority_explanation = (
+                "Prioritized using O*NET in-demand flags and scoring weights: In-Demand skills (1.5x weight) "
+                "are labeled High Priority ahead of Standard technical skills (1.0x weight), with alphabetical tie-breaking. "
+                "This reflects relative importance rather than a mandatory learning prerequisite sequence."
+            )
+        else:
+            sorted_missing_details = sorted(
+                raw_missing_details,
+                key=lambda item: item["skill"].lower(),
+            )
+            priority_missing_skills = [
+                {
+                    "skill": item["skill"],
+                    "status": "missing",
+                    "priority_label": "Equal Weight",
+                    "priority_rank": idx + 1,
+                    "weight": 1.0,
+                    "is_in_demand": False,
+                    "reason": "Equal weight technical requirement (no in-demand differentiation in O*NET data)",
+                }
+                for idx, item in enumerate(sorted_missing_details)
+            ]
+            priority_explanation = (
+                "Relative learning priority is unavailable for this role because its O*NET record does not "
+                "distinguish in-demand weights (all required technical skills carry equal 1.0x weight). "
+                "Missing skills are shown in neutral alphabetical order."
+            )
+
+        for item in matched_skill_details:
+            if has_priority_differentiation:
+                item["importance_label"] = (
+                    "In-Demand (1.5x)" if item["is_in_demand"] else "Standard (1.0x)"
+                )
+            else:
+                item["importance_label"] = "Equal Weight (1.0x)"
+
+        # Prioritize learning order (existing field preserved identically)
         recommended_next = prioritize_skills_to_learn(missing_skills, in_demand_skills)
 
         # Generate clear, explainable match explanation
         title = role.get("title", "Role")
+        typical_education = role.get("typical_education", "Bachelor's Degree")
+        domain_relevance = RecommendationEngine._build_domain_relevance(
+            role=role,
+            interest_domain=interest_domain,
+            is_fallback_match=is_fallback_match,
+        )
+
         if readiness_score == 0:
             if not unique_student_skills:
                 explanation = f"Career Profile Match: 0%. No student skills recorded yet. Complete foundational courses to start preparing for {title}."
@@ -323,6 +512,135 @@ class RecommendationEngine:
         else:
             top_gap = recommended_next[0] if recommended_next else "fundamental skills"
             explanation = f"Career Profile Match: {readiness_score}%. Early-stage match ({len(matched_skills)} of {len(req_skills)} skills). Focus on building '{top_gap}' first."
+
+        if is_fallback_match and interest_domain:
+            explanation = f"[General Catalog Fallback for '{interest_domain}'] " + explanation
+
+        # Rich deterministic explanation breakdown & next-step guidance
+        prioritized_missing_names = [p["skill"] for p in priority_missing_skills]
+        top_missing_phrase = _format_skill_list_phrase(
+            prioritized_missing_names, limit=2, include_remaining=False
+        )
+        domain_clause = ""
+        if domain_relevance["status"] == "direct_match":
+            domain_clause = f" This role belongs to your selected {domain_relevance['selected_domain']} career domain."
+        elif domain_relevance["status"] == "fallback":
+            domain_clause = (
+                f" Because no roles matched '{domain_relevance['selected_domain']}' directly, "
+                "this is shown as a broader catalog suggestion."
+            )
+        elif domain_relevance["status"] == "broader_exploration":
+            domain_clause = (
+                f" This role sits outside your '{domain_relevance['selected_domain']}' filter for broader exploration."
+            )
+
+        if not coverage_available:
+            edge_case = "incomplete_role_requirements"
+            headline = (
+                f"The O*NET record for {title} currently has incomplete technical skill requirements, "
+                "so weighted skill overlap cannot be calculated."
+            )
+            next_step = (
+                f"Review the typical education ({typical_education}) and role description before choosing this path."
+            )
+        elif not unique_student_skills:
+            edge_case = "no_student_skills"
+            headline = (
+                f"You have not yet added skills that match {title}. Explore the recommended learning roadmap "
+                f"to begin developing the required skills.{domain_clause}"
+            )
+            next_step = (
+                f"Start by developing {top_missing_phrase} to build foundational preparation for this career."
+                if top_missing_phrase
+                else "Explore the recommended learning roadmap to start building core role skills."
+            )
+        elif matched_skill_count == 0:
+            edge_case = "no_matching_skills"
+            headline = (
+                f"None of your {len(unique_student_skills)} recorded skills currently align with the "
+                f"{total_required_count} technical requirements listed for {title}.{domain_clause}"
+            )
+            next_step = (
+                f"Start by developing {top_missing_phrase} to begin building alignment for this career."
+                if top_missing_phrase
+                else "Review the career roadmap to explore introductory skills."
+            )
+        elif missing_skill_count == 0:
+            edge_case = "full_match"
+            matched_phrase = _format_skill_list_phrase(unique_matched_skills, limit=3)
+            headline = (
+                f"All {total_required_count} listed technical requirements for {title} align with your "
+                f"existing {matched_phrase} skills.{domain_clause}"
+            )
+            next_step = (
+                "All listed O*NET technical requirements for this role align with your profile. "
+                "Focus on applied projects and interview preparation."
+            )
+        else:
+            edge_case = "fallback_match" if is_fallback_match else "partial_match"
+            matched_phrase = _format_skill_list_phrase(unique_matched_skills, limit=3)
+            headline = (
+                f"Your existing {matched_phrase} skills align with {matched_skill_count} of "
+                f"{total_required_count} technical requirements for {title}.{domain_clause}"
+            )
+            in_demand_top = [p for p in priority_missing_skills[:2] if p["is_in_demand"]]
+            if has_priority_differentiation and in_demand_top:
+                focus_names = _format_skill_list_phrase(
+                    [p["skill"] for p in in_demand_top],
+                    limit=2,
+                    include_remaining=False,
+                )
+                noun = "requirement" if len(in_demand_top) == 1 else "requirements"
+                next_step = (
+                    f"Start by developing {focus_names} (high-priority in-demand {noun}) "
+                    "to improve your preparation for this career."
+                )
+            else:
+                next_step = (
+                    f"Develop {top_missing_phrase} next to broaden your skill coverage for this career."
+                    if top_missing_phrase
+                    else "Continue building applied projects in your matched skills."
+                )
+
+        recommendation_explanation = {
+            "headline": headline,
+            "domain_status": domain_relevance["status"],
+            "domain_label": domain_relevance["label"],
+            "domain_detail": domain_relevance["detail"],
+            "next_step": next_step,
+            "matched_count": matched_skill_count,
+            "missing_count": missing_skill_count,
+            "total_required_skills": total_required_count,
+            "edge_case": edge_case,
+        }
+
+        matched_w_round = round(matched_weight, 2)
+        total_w_round = round(total_weight, 2)
+        score_summary = (
+            f"Matched weight {matched_w_round:g} / Total required weight {total_w_round:g} "
+            f"= {readiness_score}% weighted skill match."
+            if total_w_round > 0
+            else "No required technical skill weights are available in this O*NET entry (score defaults to 0%)."
+        )
+        score_breakdown = {
+            "formula": "round((matched_skill_weight / total_required_skill_weight) * 100)",
+            "in_demand_weight": 1.5,
+            "standard_weight": 1.0,
+            "matched_skill_weight": matched_w_round,
+            "total_required_skill_weight": total_w_round,
+            "weighted_score_percent": readiness_score,
+            "skill_coverage_percent": skill_coverage_percent,
+            "uses_interests_for_filtering_only": True,
+            "uses_machine_learning": False,
+            "summary": score_summary,
+            "notes": [
+                "Computed deterministically from normalized skill overlap (exact match, canonical aliases, compound splits like HTML/CSS, and word-boundary matches).",
+                "O*NET in-demand skills carry 1.5x weight; standard technical skills carry 1.0x weight.",
+                "Selected career domain interests filter which occupations are displayed (or trigger general catalog fallback) and do not add bonus score points.",
+                "Skill coverage measures unweighted matched required skills divided by unique required skills, so it can differ from the weighted match score.",
+                "A higher score reflects technical skill alignment only and does not guarantee employment or career success.",
+            ],
+        }
 
         role_id = role.get("role_id") or (role_index if role_index is not None else 1)
         onet_code = role.get("onet_code", "N/A")
@@ -372,7 +690,7 @@ class RecommendationEngine:
             "title": title,
             "description": role.get("description", ""),
             "domain": role.get("primary_interest", ""),
-            "typical_education": role.get("typical_education", "Bachelor's Degree"),
+            "typical_education": typical_education,
             "readiness_score": readiness_score,
             "match_score": readiness_score,
             "matched_skills": matched_skills,
@@ -384,10 +702,25 @@ class RecommendationEngine:
             "explanation": explanation,
             "roadmap": roadmap,
             "roadmap_is_template_guided": True,
-            "is_fallback_match": False,
+            "is_fallback_match": is_fallback_match,
             "courses_and_certs": courses_and_certs,
             "internships": internships,
-            "interview_questions": interview_questions
+            "interview_questions": interview_questions,
+            # Additive backward-compatible Explainable Recommendations & Enhanced Skill-Gap fields
+            "total_required_skills": total_required_count,
+            "matched_skill_count": matched_skill_count,
+            "missing_skill_count": missing_skill_count,
+            "skill_coverage_percent": skill_coverage_percent,
+            "coverage_available": coverage_available,
+            "matched_skill_weight": matched_w_round,
+            "total_required_skill_weight": total_w_round,
+            "matched_skill_details": matched_skill_details,
+            "priority_missing_skills": priority_missing_skills,
+            "has_priority_differentiation": has_priority_differentiation,
+            "priority_explanation": priority_explanation,
+            "domain_relevance": domain_relevance,
+            "score_breakdown": score_breakdown,
+            "recommendation_explanation": recommendation_explanation,
         }
 
     @staticmethod
@@ -453,14 +786,10 @@ class RecommendationEngine:
                     role=role,
                     student_skills=student_skills,
                     academic_year=academic_year,
-                    role_index=idx + 1
+                    role_index=idx + 1,
+                    interest_domain=interest_domain,
+                    is_fallback_match=mark_fallback,
                 )
-                if mark_fallback:
-                    match_data["is_fallback_match"] = True
-                    match_data["explanation"] = (
-                        f"[General Catalog Fallback for '{interest_domain}'] "
-                        + match_data["explanation"]
-                    )
                 matches.append(match_data)
             return matches
 
