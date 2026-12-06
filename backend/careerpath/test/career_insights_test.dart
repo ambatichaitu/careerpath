@@ -51,7 +51,7 @@ JobRole _buildDetailedRole({
       'total_required_skill_weight': 6.0,
       'has_priority_differentiation': inDemand.isNotEmpty,
       'priority_explanation': inDemand.isNotEmpty
-          ? 'Prioritized using O*NET in-demand flags and scoring weights: In-Demand skills (1.5x weight) appear ahead of Standard skills (1.0x).'
+          ? 'Prioritized using in-demand skill flags and scoring weights: In-Demand skills (1.5x weight) appear ahead of Standard skills (1.0x).'
           : 'Relative learning priority is unavailable because all skills carry equal 1.0x weight.',
       'domain_relevance': {
         'status': isFallback ? 'fallback' : 'direct_match',
@@ -74,8 +74,8 @@ JobRole _buildDetailedRole({
         'uses_machine_learning': false,
         'summary': 'Matched weight 2.5 / Total required weight 6 = $score% weighted skill match.',
         'notes': const [
-          'Computed deterministically from normalized O*NET skill overlap.',
-          'O*NET in-demand skills carry 1.5x weight; standard technical skills carry 1.0x weight.',
+          'Computed deterministically from normalized skill overlap.',
+          'In-demand required skills carry 1.5x weight; standard technical skills carry 1.0x weight.',
           'Selected career interests filter roles only and do not guarantee employment.',
         ],
       },
@@ -337,5 +337,38 @@ void main() {
 
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
+  });
+
+  testWidgets('Stage 12: Dashboard & RoleDetail hide repetitive O*NET badges while About dialog preserves required attribution',
+      (WidgetTester tester) async {
+    final role = _buildDetailedRole();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: DashboardScreen(userProfile: defaultProfile, roles: [role]),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Repetitive UI badges/strings removed from main Dashboard card/hero
+    expect(find.text('O*NET Verified'), findsNothing);
+    expect(find.textContaining('O*NET database matches'), findsNothing);
+    expect(find.textContaining('O*NET'), findsNothing);
+
+    // Open consolidated About & Data Sources attribution dialog from AppBar info button
+    await tester.tap(find.byTooltip('About CareerPath & Data Sources'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('About CareerPath & Data Sources'), findsOneWidget);
+    expect(find.textContaining('O*NET® 28.0 Database'), findsOneWidget);
+    expect(find.textContaining('U.S. Department of Labor, Employment and Training Administration'), findsWidgets);
+    expect(find.textContaining('Creative Commons Attribution 4.0 International'), findsOneWidget);
+    expect(find.textContaining('onetcenter.org/license_db.html'), findsOneWidget);
+    expect(find.textContaining('Processing & Adaptation Disclosure'), findsOneWidget);
+    expect(find.textContaining('Trademark & Non-Endorsement Notice'), findsOneWidget);
+
+    await tester.tap(find.text('Close'));
+    await tester.pumpAndSettle();
+    expect(find.text('About CareerPath & Data Sources'), findsNothing);
   });
 }

@@ -211,7 +211,7 @@ class DomainRelevanceInfo {
   factory DomainRelevanceInfo.fromJson(Map<String, dynamic> json) {
     return DomainRelevanceInfo(
       status: json['status']?.toString() ?? 'all_domains',
-      label: json['label']?.toString() ?? 'General O*NET catalog match',
+      label: json['label']?.toString() ?? 'General career catalog match',
       detail: json['detail']?.toString() ?? '',
       isDirectDomainMatch: json['is_direct_domain_match'] == true,
       isFallbackMatch: json['is_fallback_match'] == true,
@@ -430,9 +430,9 @@ class JobRole {
       return priorityExplanation!;
     }
     if (resolvedHasPriorityDifferentiation) {
-      return 'Prioritized using O*NET in-demand flags and scoring weights: In-Demand skills (1.5x weight) appear first ahead of Standard technical skills (1.0x weight).';
+      return 'Prioritized using in-demand skill flags and scoring weights: In-Demand skills (1.5x weight) appear first ahead of Standard technical skills (1.0x weight).';
     }
-    return 'Relative learning priority is unavailable because all listed skills carry equal weight (1.0x) in this O*NET entry. Missing skills are listed alphabetically.';
+    return 'Relative learning priority is unavailable because all listed skills carry equal weight (1.0x) for this role. Missing skills are listed alphabetically.';
   }
 
   List<SkillDetailItem> get resolvedMatchedDetails {
@@ -469,9 +469,9 @@ class JobRole {
         isInDemand: isInDemand,
         reason: hasDiff
             ? (isInDemand
-                ? 'O*NET In-Demand skill (1.5x score weight)'
+                ? 'In-demand skill requirement (1.5x score weight)'
                 : 'Required technical skill (1.0x score weight)')
-            : 'Equal weight technical requirement (no in-demand differentiation in O*NET data)',
+            : 'Equal weight technical requirement (no in-demand differentiation for this role)',
       );
     }).toList();
 
@@ -491,8 +491,8 @@ class JobRole {
         status: 'fallback',
         label: 'Broader catalog exploration result',
         detail: cleanDomain.isNotEmpty
-            ? "Shown as a general O*NET catalog suggestion because no roles matched '$cleanDomain' directly."
-            : 'Shown from the general O*NET catalog ranked by your skills.',
+            ? "Shown as a general occupational catalog suggestion because no roles matched '$cleanDomain' directly."
+            : 'Shown from the general occupational catalog ranked by your skills.',
         isDirectDomainMatch: false,
         isFallbackMatch: true,
         selectedDomain: cleanDomain,
@@ -510,8 +510,8 @@ class JobRole {
     }
     return const DomainRelevanceInfo(
       status: 'all_domains',
-      label: 'General O*NET catalog match',
-      detail: 'Evaluated across the O*NET career catalog.',
+      label: 'General career catalog match',
+      detail: 'Evaluated across the occupational career catalog.',
     );
   }
 
@@ -532,7 +532,7 @@ class JobRole {
     if (total == 0) {
       edgeCase = 'incomplete_role_requirements';
       headline =
-          'The O*NET record for $title has incomplete technical skill requirements, so weighted overlap cannot be scored.';
+          'The occupational profile for $title has incomplete technical skill requirements, so weighted overlap cannot be scored.';
       nextStep =
           'Review the typical education ($typicalEducation) and description before selecting this career.';
     } else if (profile.skills.isEmpty) {
@@ -589,7 +589,7 @@ class JobRole {
         matchedSkillWeight != null && totalRequiredSkillWeight != null && totalRequiredSkillWeight! > 0;
     final summary = hasWeights
         ? 'Matched weight ${_fmtWeight(matchedSkillWeight!)} / Total required weight ${_fmtWeight(totalRequiredSkillWeight!)} = $readinessScore% weighted skill match.'
-        : 'Calculated deterministically from normalized O*NET skill alignment ($readinessScore%).';
+        : 'Calculated deterministically from normalized skill alignment ($readinessScore%).';
     return ScoreBreakdownInfo(
       formula: 'round((matched_skill_weight / total_required_skill_weight) * 100)',
       matchedSkillWeight: matchedSkillWeight,
@@ -598,8 +598,8 @@ class JobRole {
       skillCoveragePercent: cov,
       summary: summary,
       notes: const [
-        'Computed deterministically from normalized skill overlap between your confirmed skills and O*NET technical requirements.',
-        'O*NET in-demand skills carry 1.5x weight; standard technical skills carry 1.0x weight.',
+        'Computed deterministically from normalized skill overlap between your confirmed skills and role technical requirements.',
+        'In-demand required skills carry 1.5x weight; standard technical skills carry 1.0x weight.',
         'Selected career domain interests filter displayed roles and do not add bonus points to the numerical score.',
         'A higher match score reflects skill alignment only and does not guarantee employment or career success.',
       ],

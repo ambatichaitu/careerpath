@@ -482,7 +482,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byTooltip('My Private Resumes'), findsOneWidget);
-    expect(find.textContaining('general O*NET catalog recommendations'), findsOneWidget);
+    expect(find.textContaining('general occupational catalog recommendations'), findsOneWidget);
 
     // Scroll filter chip into view and filter down to >=70% -> shows empty state & Reset Filters button
     final readyFilter = find.text('Ready (>=70%)');

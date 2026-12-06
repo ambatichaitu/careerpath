@@ -175,7 +175,7 @@ class _RoleDetailScreenState extends State<RoleDetailScreen> {
                             ),
                             const SizedBox(height: 8),
                             Text(
-                              'Typical Education: ${widget.role.typicalEducation} • O*NET ${widget.role.onetCode}',
+                              'Typical Education: ${widget.role.typicalEducation} • Code ${widget.role.onetCode}',
                               style: AppTheme.fontBody(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
@@ -395,7 +395,7 @@ class _RoleDetailScreenState extends State<RoleDetailScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Combines O*NET skill-gap priorities with academic-year milestone templates.',
+                  'Combines career skill-gap priorities with academic-year milestone templates.',
                   style: AppTheme.fontBody(fontSize: 12, color: AppTheme.textMuted),
                 ),
                 const SizedBox(height: 10),

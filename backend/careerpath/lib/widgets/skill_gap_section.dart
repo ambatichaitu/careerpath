@@ -108,7 +108,7 @@ class _SkillGapSectionState extends State<SkillGapSection> {
                     value: role.formattedSkillCoverage,
                     subtitle: coverageAvailable
                         ? '$matchedCount of $totalRequired unique required skills'
-                        : 'No O*NET technical requirements listed',
+                        : 'No technical skill requirements listed',
                     accentColor: coverageAvailable
                         ? AppTheme.accentEmerald
                         : AppTheme.textMuted,
@@ -239,7 +239,7 @@ class _SkillGapSectionState extends State<SkillGapSection> {
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
-                    'Skill coverage is unavailable because this O*NET occupation record currently lists 0 technical skill requirements.',
+                    'Skill coverage is unavailable because this career role currently lists 0 technical skill requirements.',
                     style: AppTheme.fontBody(
                       fontSize: 12,
                       color: AppTheme.textSecondary,
@@ -437,7 +437,7 @@ class _SkillGapSectionState extends State<SkillGapSection> {
                 border: Border.all(color: const Color(0xFFA7F3D0)),
               ),
               child: Text(
-                'No missing skills were identified from the current career requirements. Note: matching listed O*NET tools does not by itself confirm overall job readiness—continue building projects and interview practice.',
+                'No missing skills were identified from the current career requirements. Note: matching listed required skills does not by itself confirm overall job readiness—continue building projects and interview practice.',
                 style: AppTheme.fontBody(
                   fontSize: 12.5,
                   color: const Color(0xFF065F46),
@@ -561,8 +561,8 @@ class _SkillGapSectionState extends State<SkillGapSection> {
               Text(
                 missingDetails.isNotEmpty
                     ? (role.resolvedHasPriorityDifferentiation
-                        ? 'Priority list ranked by supported O*NET importance weights (not a mandatory learning sequence):'
-                        : 'Top listed requirements in neutral order (relative priority weights unavailable in O*NET):')
+                        ? 'Priority list ranked by supported skill importance weights (not a mandatory learning sequence):'
+                        : 'Top listed requirements in neutral order (relative priority weights unavailable for this role):')
                     : 'All listed technical requirements are covered—focus on applied projects and interview prep.',
                 style: AppTheme.fontBody(
                   fontSize: 12,

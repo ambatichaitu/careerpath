@@ -4,6 +4,7 @@ import '../core/auth_gate.dart';
 import '../services/api_service.dart';
 import '../services/auth_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/about_careerpath_dialog.dart';
 
 class LoginScreen extends StatefulWidget {
   final String? initialEmail;
@@ -476,6 +477,21 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                               ),
                             ),
                           ],
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Center(
+                        child: TextButton.icon(
+                          onPressed: () => showAboutCareerPathDialog(context),
+                          icon: const Icon(Icons.info_outline_rounded, size: 15),
+                          label: Text(
+                            'About CareerPath & Data Sources',
+                            style: AppTheme.fontBody(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: AppTheme.textSecondary,
+                            ),
+                          ),
                         ),
                       ),
                     ],

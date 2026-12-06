@@ -254,7 +254,7 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Paste your resume text, bio, or skills list below. Our parser will instantly cross-reference O*NET database skills:',
+              'Paste your resume text, bio, or skills list below. Our parser will instantly cross-reference standardized occupational skills:',
               style: AppTheme.fontBody(fontSize: 13, color: AppTheme.textSecondary),
             ),
             const SizedBox(height: 12),
@@ -376,7 +376,7 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
         _showSkillReviewDialog(extractedSkills, file.name);
       } else {
         setState(() {
-          _resumeStatusMessage = 'Uploaded "${file.name}" to private storage. No matching O*NET skills detected.';
+          _resumeStatusMessage = 'Uploaded "${file.name}" to private storage. No matching career skills detected.';
         });
       }
     } catch (e) {
@@ -832,7 +832,7 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
         ),
         const SizedBox(height: 6),
         Text(
-          'Select what you already know. We match these against 900+ O*NET industry roles to compute your exact readiness score.',
+          'Select what you already know. We match these against 900+ industry career roles to compute your skill alignment score.',
           style: AppTheme.fontBody(color: AppTheme.textSecondary, fontSize: 14),
         ),
         const SizedBox(height: 18),
@@ -1012,7 +1012,7 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
         ),
         const SizedBox(height: 6),
         Text(
-          'Custom skills are saved to your profile; O*NET readiness scoring weights standardized technical skills.',
+          'Custom skills are saved to your profile; skill alignment scoring weights standardized technical skills.',
           style: AppTheme.fontBody(fontSize: 11, color: AppTheme.textMuted),
         ),
 

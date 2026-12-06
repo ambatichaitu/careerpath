@@ -235,8 +235,8 @@ class _RecommendationExplanationPanelState
                   if (missingPriority.isEmpty)
                     Text(
                       role.resolvedCoverageAvailable
-                          ? 'All currently listed O*NET technical tools match your skills.'
-                          : 'No specific O*NET technical skills are listed for this role.',
+                          ? 'All currently listed technical skill requirements match your profile.'
+                          : 'No specific technical skill requirements are listed for this role.',
                       style: AppTheme.fontBody(
                         fontSize: 11.5,
                         color: role.resolvedCoverageAvailable
