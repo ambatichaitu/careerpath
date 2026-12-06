@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/auth_gate.dart';
+import '../services/api_service.dart';
 import '../services/auth_service.dart';
 import '../theme/app_theme.dart';
 
@@ -35,15 +36,24 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
   @override
   void initState() {
     super.initState();
+    ApiService.warmupBackend();
     _tabController = TabController(length: 2, vsync: this);
+    _tabController.addListener(_onTabChanged);
     if (widget.initialEmail != null) {
       _loginEmailCtrl.text = widget.initialEmail!;
       _regEmailCtrl.text = widget.initialEmail!;
     }
   }
 
+  void _onTabChanged() {
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
   @override
   void dispose() {
+    _tabController.removeListener(_onTabChanged);
     _tabController.dispose();
     _loginEmailCtrl.dispose();
     _loginPassCtrl.dispose();
@@ -421,22 +431,16 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                       ),
                       const SizedBox(height: 24),
 
-                      // Tab Views
+                      // Dynamic-Height Form View (avoids fixed 480px clipping across screen sizes)
                       AnimatedSize(
-                        duration: const Duration(milliseconds: 300),
-                        child: SizedBox(
-                          height: 480,
-                          child: TabBarView(
-                            controller: _tabController,
-                            children: [
-                              _buildLoginForm(),
-                              _buildRegisterForm(),
-                            ],
-                          ),
-                        ),
+                        duration: const Duration(milliseconds: 250),
+                        alignment: Alignment.topCenter,
+                        child: _tabController.index == 0
+                            ? _buildLoginForm()
+                            : _buildRegisterForm(),
                       ),
 
-                      // Demo User Credential Helper Box
+                      // Authentication Policy Helper Box
                       const SizedBox(height: 16),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -447,14 +451,14 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.info_outline_rounded, size: 20, color: AppTheme.primaryIndigo),
+                            const Icon(Icons.verified_user_outlined, size: 20, color: AppTheme.primaryIndigo),
                             const SizedBox(width: 10),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'Demo Login: student@careerpath.edu',
+                                    'Verified Student Access',
                                     style: AppTheme.fontBody(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
@@ -462,7 +466,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                                     ),
                                   ),
                                   Text(
-                                    'Password: password123 (Or enter any new email to test the strict register dialog)',
+                                    'Sign in with Google or register a new email account. Email verification is required before saving career data.',
                                     style: AppTheme.fontBody(
                                       fontSize: 11,
                                       color: AppTheme.textSecondary,
@@ -491,9 +495,8 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
   Widget _buildLoginForm() {
     return Form(
       key: _loginFormKey,
-      child: SingleChildScrollView(
-        physics: const ClampingScrollPhysics(),
-        child: Column(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           TextFormField(
@@ -580,7 +583,6 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
           ),
         ],
       ),
-      ),
     );
   }
 
@@ -590,7 +592,9 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
   Widget _buildRegisterForm() {
     return Form(
       key: _registerFormKey,
-      child: ListView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           TextFormField(
             controller: _regNameCtrl,
@@ -627,7 +631,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                 onPressed: () => setState(() => _obscureRegPass = !_obscureRegPass),
               ),
             ),
-            validator: (val) => (val == null || val.length < 4) ? 'At least 4 characters.' : null,
+            validator: (val) => (val == null || val.length < 6) ? 'At least 6 characters.' : null,
           ),
           const SizedBox(height: 12),
           TextFormField(
@@ -702,32 +706,35 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
               backgroundColor: Colors.white,
             ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  width: 20,
-                  height: 20,
-                  alignment: Alignment.center,
-                  child: const Text(
-                    'G',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w900,
-                      fontSize: 16,
-                      color: Color(0xFF4285F4),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    width: 20,
+                    height: 20,
+                    alignment: Alignment.center,
+                    child: const Text(
+                      'G',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w900,
+                        fontSize: 16,
+                        color: Color(0xFF4285F4),
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 10),
-                Text(
-                  label,
-                  style: AppTheme.fontBody(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14,
-                    color: AppTheme.textPrimary,
+                  const SizedBox(width: 10),
+                  Text(
+                    label,
+                    style: AppTheme.fontBody(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
+                      color: AppTheme.textPrimary,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

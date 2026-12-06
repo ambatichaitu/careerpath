@@ -14,9 +14,9 @@
 ## 2. Student Profile Onboarding Module
 - **Screen:** `OnboardingWizardScreen` (`lib/screens/onboarding_wizard_screen.dart`).
 - **3-Step Flow:**
-  - *Step 1: Academic Background:* Full name, institution, and Academic Year (Year 1 to Year 4).
-  - *Step 2: Domain & Skills:* Career domain selection (Software Engineering, Data Science, Mechanical, Electronics, Civil, Management) and multi-select FilterChips populated from the 408-skill catalog.
-  - *Step 3: Resume Upload:* PDF picker with live upload progress indicator, automated skill extraction display, and student review before saving.
+  - *Step 1: Academic Background:* Full name, optional college & branch details, and Academic Year (Year 1 to Year 4).
+  - *Step 2: Domain Track:* Primary career track selection (`Software`, `Data`, `Cloud & DevOps`, `Cybersecurity`, `Mechanical`, `Civil`, `Electronics`, `Enterprising`).
+  - *Step 3: Skills, Custom Entry & Resume Manager:* Verified O*NET competency filter chips (`437` dictionary skills across `901` roles), custom skill entry, boundary-safe resume text extraction, and private PDF resume upload/download/delete.
 - **Persistence:** Submits structured JSON to `PUT /api/v1/profile` upon completion.
 
 ---
@@ -26,8 +26,8 @@
 - **Validation Pipeline:**
   1. *Size Limit:* Rejects resumes exceeding 5 MB with HTTP 413.
   2. *Format Validation:* Magic byte inspection ensures valid `%PDF` header.
-  3. *Structural Validation:* PyMuPDF checks page limits (maximum 10 pages) and valid font/text structures.
-  4. *Skill Extraction:* Tokenizes extracted text, applies case-insensitive word-boundary matching against `skills_dictionary.json`, and returns verified matching competencies.
+  3. *Structural Validation:* PyMuPDF checks page limits (maximum 15 pages) and valid font/text structures.
+  4. *Skill Extraction:* Applies token-boundary regex matching (case-sensitive for short tokens like `C`, `R`, `Go`) against `skills_dictionary.json` plus canonical resume shorthands without single-letter false positives.
   5. *Storage:* Uploads encrypted PDF to private `resumes` bucket with student-isolated path.
 
 ---
@@ -36,7 +36,7 @@
 - **Engine:** `RecommendationEngine` (`recommendation_engine.py`).
 - **Functionality:**
   - Evaluates 901 O*NET career roles against student's acquired skills.
-  - Computes weighted match score [0, 100] incorporating 1.25x - 1.5x weights for industry in-demand skills.
+  - Computes weighted match score [0, 100] incorporating `1.50x` weight for in-demand skills (`1.00x` standard) and curated O*NET SOC domain mapping.
   - Segregates competencies into:
     - *Matched Skills:* Acquired skills required by the role (highlighted in green).
     - *Missing Skills:* Gaps to be acquired, prioritized by market demand.

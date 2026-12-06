@@ -8,6 +8,7 @@ from fastapi import FastAPI, UploadFile, File, HTTPException, status, Depends
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, EmailStr
+from starlette.concurrency import run_in_threadpool
 
 from security import get_current_user, get_current_verified_user, AuthenticatedUser
 from database import (
@@ -30,7 +31,12 @@ from database import (
     get_internships_for_role,
     get_interview_questions_for_role,
 )
-from storage_service import StorageService, RESUMES_BUCKET, PROFILE_IMAGES_BUCKET
+from storage_service import (
+    StorageService,
+    validate_pdf_content,
+    RESUMES_BUCKET,
+    PROFILE_IMAGES_BUCKET,
+)
 from recommendation_engine import RecommendationEngine, is_skill_match, build_roadmap
 
 # Initialize FastAPI App
@@ -44,7 +50,10 @@ app = FastAPI(
 async def database_unavailable_handler(request, exc):
     return JSONResponse(
         status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-        content={"detail": str(exc)}
+        content={
+            "detail": str(exc),
+            "error_type": getattr(exc, "error_type", "database_unavailable"),
+        }
     )
 
 # ---------------------------------------------------------
@@ -213,7 +222,7 @@ def root():
     db_status = check_db_health()
     return {
         "app": "CareerPath Recommendation & Guidance API",
-        "version": "2.3.0",
+        "version": "2.4.0",
         "status": "online",
         "auth_provider": "Firebase Authentication",
         "database_provider": db_status["provider"],
@@ -248,8 +257,15 @@ def update_profile(
     req: ProfileUpdateRequest,
     auth_user: AuthenticatedUser = Depends(get_current_verified_user)
 ):
-    email_clean = req.email.strip().lower()
+    email_clean = (auth_user.email or req.email).strip().lower()
     users = load_users()
+
+    existing = users.get(email_clean)
+    if existing and existing.get("firebase_uid") and existing.get("firebase_uid") != auth_user.uid:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Cannot modify profile belonging to another student account."
+        )
 
     if email_clean not in users:
         users[email_clean] = {
@@ -368,11 +384,71 @@ def get_profile_onboarding_status(auth_user: AuthenticatedUser = Depends(get_cur
 # ---------------------------------------------------------
 # 4. PROTECTED RESUME PARSING (Task 13)
 # ---------------------------------------------------------
-@app.post("/parse-resume")
-async def parse_resume(
-    file: UploadFile = File(...),
-    auth_user: AuthenticatedUser = Depends(get_current_verified_user)
-):
+# Ambiguous short English-word or single-letter skills requiring case-sensitive matching
+_CASE_SENSITIVE_SKILLS = {"C", "R", "Go"}
+
+# Common resume short forms -> normalized display labels when not already matched via SKILLS_DICT
+_RESUME_SHORT_FORM_PATTERNS = [
+    ("SQL", r"(?<![A-Za-z0-9])sql(?![A-Za-z0-9])", False),
+    ("Java", r"(?<![A-Za-z0-9])java(?![A-Za-z0-9])", False),
+    ("HTML", r"(?<![A-Za-z0-9])html5?(?![A-Za-z0-9])", False),
+    ("CSS", r"(?<![A-Za-z0-9])css3?(?![A-Za-z0-9])", False),
+    ("AWS", r"(?<![A-Za-z0-9])(?:aws|amazon web services)(?![A-Za-z0-9])", False),
+    ("Azure", r"(?<![A-Za-z0-9])(?:microsoft )?azure(?![A-Za-z0-9])", False),
+    ("GCP", r"(?<![A-Za-z0-9])(?:gcp|google cloud platform)(?![A-Za-z0-9])", False),
+    ("AutoCAD", r"(?<![A-Za-z0-9])autocad(?![A-Za-z0-9])", False),
+    ("SolidWorks", r"(?<![A-Za-z0-9])solidworks(?![A-Za-z0-9])", False),
+    ("MATLAB", r"(?<![A-Za-z0-9])matlab(?![A-Za-z0-9])", False),
+    ("Power BI", r"(?<![A-Za-z0-9])power\s*-?\s*bi(?![A-Za-z0-9])", False),
+    ("Terraform", r"(?<![A-Za-z0-9])terraform(?![A-Za-z0-9])", False),
+    ("Ansible", r"(?<![A-Za-z0-9])ansible(?![A-Za-z0-9])", False),
+    ("Splunk", r"(?<![A-Za-z0-9])splunk(?![A-Za-z0-9])", False),
+    (".NET", r"(?<![A-Za-z0-9])\.net(?:\s*core|\s*framework)?(?![A-Za-z0-9])", False),
+    ("Go", r"(?<![A-Za-z0-9])golang(?![A-Za-z0-9])", False),
+]
+
+
+def extract_skills_from_text(text: str, skills_dict: List[str]) -> List[str]:
+    """
+    Extracts technical skills from resume text using token boundaries.
+    Prevents single-letter false positives ('C' in 'science', 'R' in 'career', 'go' in 'going')
+    and keeps Java separate from JavaScript while recognizing common resume shorthands.
+    """
+    if not text:
+        return []
+
+    found: List[str] = []
+    seen_lower = set()
+
+    def _add_skill(label: str) -> None:
+        key = label.strip().lower()
+        if key and key not in seen_lower:
+            seen_lower.add(key)
+            found.append(label)
+
+    for skill in skills_dict:
+        raw = skill.strip()
+        if not raw:
+            continue
+        if len(raw) <= 1 or raw in _CASE_SENSITIVE_SKILLS:
+            pattern = r"(?<![A-Za-z0-9+#.])" + re.escape(raw) + r"(?![A-Za-z0-9+#&]|\.[A-Za-z0-9])"
+            if re.search(pattern, text):
+                _add_skill(raw)
+        else:
+            pattern = r"(?<![A-Za-z0-9+#])" + re.escape(raw) + r"(?![A-Za-z0-9+#]|\.[A-Za-z0-9])"
+            if re.search(pattern, text, flags=re.IGNORECASE):
+                _add_skill(raw)
+
+    for label, pattern, case_sensitive in _RESUME_SHORT_FORM_PATTERNS:
+        flags = 0 if case_sensitive else re.IGNORECASE
+        if re.search(pattern, text, flags=flags):
+            _add_skill(label)
+
+    return found[:25]
+
+
+def extract_skills_from_pdf_bytes(pdf_bytes: bytes, skills_dict: List[str]) -> List[str]:
+    """Extracts text from PDF bytes via PyMuPDF and runs boundary-safe skill matching."""
     try:
         import pymupdf as fitz
     except ImportError:
@@ -381,14 +457,30 @@ async def parse_resume(
         except ImportError:
             raise HTTPException(status_code=500, detail="PyMuPDF is not installed on server.")
 
-    pdf_bytes = await file.read()
+    doc = fitz.open(stream=pdf_bytes, filetype="pdf")
     try:
-        doc = fitz.open(stream=pdf_bytes, filetype="pdf")
-        full_text = " ".join([page.get_text("text") for page in doc]).lower()
+        full_text = " ".join(page.get_text("text") for page in doc)
+    finally:
+        doc.close()
+    return extract_skills_from_text(full_text, skills_dict)
+
+
+@app.post("/parse-resume")
+async def parse_resume(
+    file: UploadFile = File(...),
+    auth_user: AuthenticatedUser = Depends(get_current_verified_user)
+):
+    pdf_bytes = await file.read()
+    orig_name = file.filename or "resume.pdf"
+    await run_in_threadpool(validate_pdf_content, pdf_bytes, orig_name)
+
+    try:
+        extracted = await run_in_threadpool(extract_skills_from_pdf_bytes, pdf_bytes, SKILLS_DICT)
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=400, detail=f"Could not read PDF resume: {str(e)}")
 
-    extracted = [skill for skill in SKILLS_DICT if skill.lower() in full_text]
     return {"extracted_skills": extracted[:25]}
 
 # ---------------------------------------------------------
@@ -405,21 +497,18 @@ async def upload_student_resume(
     """
     pdf_bytes = await file.read()
     orig_name = file.filename or "resume.pdf"
-    
+
     # 1. Validate and save to Supabase Storage + PostgreSQL metadata with rollback
-    record = StorageService.save_student_resume(
+    record = await run_in_threadpool(
+        StorageService.save_student_resume,
         firebase_uid=auth_user.uid,
         content=pdf_bytes,
         original_filename=orig_name
     )
 
-    # 2. Extract skills from validated PDF bytes
+    # 2. Extract skills from validated PDF bytes without false-positive substring matches
     try:
-        import pymupdf as fitz
-        doc = fitz.open(stream=pdf_bytes, filetype="pdf")
-        full_text = " ".join([page.get_text("text") for page in doc]).lower()
-        doc.close()
-        extracted = [skill for skill in SKILLS_DICT if skill.lower() in full_text]
+        extracted = await run_in_threadpool(extract_skills_from_pdf_bytes, pdf_bytes, SKILLS_DICT)
     except Exception as e:
         print(f"[WARNING] PyMuPDF skill extraction notice: {e}")
         extracted = []
@@ -501,7 +590,8 @@ async def upload_profile_image(
     image_bytes = await file.read()
     orig_name = file.filename or "profile.jpg"
 
-    record = StorageService.save_student_profile_image(
+    record = await run_in_threadpool(
+        StorageService.save_student_profile_image,
         firebase_uid=auth_user.uid,
         content=image_bytes,
         original_filename=orig_name
@@ -645,10 +735,7 @@ def list_job_roles(
 
     for r in ROLES_DB:
         if domain_clean and domain_clean != "all":
-            if (
-                domain_clean not in r.get("primary_interest", "").lower()
-                and domain_clean not in r.get("title", "").lower()
-            ):
+            if not RecommendationEngine._matches_domain(r, domain_clean):
                 continue
         if search_clean:
             if (
@@ -857,7 +944,7 @@ def get_selected_target_career(
 # BACKWARDS-COMPATIBLE ENDPOINT
 # ---------------------------------------------------------
 @app.post("/recommend-roles")
-async def recommend_roles(
+def recommend_roles(
     profile: StudentProfileRequest,
     auth_user: AuthenticatedUser = Depends(get_current_verified_user)
 ):
@@ -876,45 +963,45 @@ async def recommend_roles(
 # 6. PROTECTED AI CAREER GUIDANCE CHATBOT (Task 13)
 # ---------------------------------------------------------
 @app.post("/career-chat")
-async def career_chat(
+def career_chat(
     req: CareerChatRequest,
     auth_user: AuthenticatedUser = Depends(get_current_verified_user)
 ):
     user_msg = req.message.strip()
     msg_lower = user_msg.lower()
     student_skills = req.student_skills or []
-    student_set = {s.lower() for s in student_skills}
     year = req.academic_year
     domain = req.interest_domain
 
-    matching_roles = []
-    for r in ROLES_DB:
-        title_low = r.get("title", "").lower()
-        interest_low = r.get("primary_interest", "").lower()
-        tech_skills = [s.lower() for s in r.get("technical_skills", [])]
+    # Use canonical RecommendationEngine ranking for consistency with dashboard/recommendations
+    ranked_roles, _ = RecommendationEngine.rank_roles(
+        roles=ROLES_DB,
+        student_skills=student_skills,
+        interest_domain=domain if domain else None,
+        academic_year=year,
+        limit=15,
+        offset=0,
+    )
 
-        overlap = [s for s in tech_skills if s in student_set]
-        readiness = round((len(overlap) / max(len(tech_skills), 1)) * 100)
+    msg_keywords = [w for w in re.findall(r"[a-z0-9+#.]+", msg_lower) if len(w) > 3]
+    focused_roles = [
+        r for r in ranked_roles
+        if any(w in r.get("title", "").lower() for w in msg_keywords)
+    ]
+    selected_pool = focused_roles if focused_roles else ranked_roles
 
-        is_relevant = (
-            any(w in title_low for w in msg_lower.split() if len(w) > 3)
-            or domain.lower() in interest_low
-            or domain.lower() in title_low
-            or any(sk.lower() in msg_lower for sk in student_skills)
-        )
-        if is_relevant:
-            missing = [s for s in r.get("technical_skills", []) if s.lower() not in student_set]
-            matching_roles.append({
-                "title": r.get("title"),
-                "readiness_score": readiness,
-                "matched_skills": [s for s in r.get("technical_skills", []) if s.lower() in student_set],
-                "missing_skills": missing[:4],
-                "in_demand_skills": r.get("in_demand_skills", [])[:3],
-                "typical_education": r.get("typical_education", "Bachelor's Degree")
-            })
-
-    matching_roles.sort(key=lambda x: x["readiness_score"], reverse=True)
-    top_suggestions = matching_roles[:3]
+    top_suggestions = [
+        {
+            "role_id": r.get("role_id"),
+            "title": r.get("title"),
+            "readiness_score": r.get("readiness_score", 0),
+            "matched_skills": r.get("matched_skills", []),
+            "missing_skills": (r.get("missing_skills") or [])[:4],
+            "in_demand_skills": (r.get("in_demand_skills") or [])[:3],
+            "typical_education": r.get("typical_education", "Bachelor's Degree"),
+        }
+        for r in selected_pool[:3]
+    ]
 
     reply_lines = []
     quick_replies = []

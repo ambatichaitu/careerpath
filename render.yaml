@@ -17,7 +17,7 @@ services:
       - key: FIREBASE_PROJECT_ID
         value: careerpath-26fa0
       - key: ALLOWED_ORIGINS
-        value: https://careerpath-26fa0.web.app,https://careerpath-26fa0.firebaseapp.com
+        value: https://careerpath-26fa0.web.app,https://careerpath-26fa0.firebaseapp.com,http://localhost:3000,http://127.0.0.1:3000
       - key: SUPABASE_URL
         sync: false
       - key: SUPABASE_SECRET_KEY

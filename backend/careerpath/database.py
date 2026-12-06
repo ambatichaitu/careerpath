@@ -2,20 +2,23 @@ import os
 import sys
 import logging
 import uuid
-from typing import Optional, Dict, Any, List
+from typing import Optional, Dict, Any, List, Tuple
 import time
 import concurrent.futures
 from datetime import datetime, timezone
 from dotenv import load_dotenv
 
-# Load local environment configuration
+# Load local environment configuration when not in automated test mode
+# Automated tests explicitly bypass .env production DB credentials unless RUN_LIVE_DB_TESTS=true.
 load_dotenv()
 
 logger = logging.getLogger("careerpath.database")
 
 class DatabaseUnavailableError(Exception):
     """Raised when live database connection is unavailable in non-testing mode."""
-    pass
+    def __init__(self, message: str, error_type: str = "database_unavailable"):
+        super().__init__(message)
+        self.error_type = error_type
 
 # -----------------------------------------------------------------------------
 # Supabase Client Configuration
@@ -34,11 +37,25 @@ _mock_selections: Dict[str, int] = {}
 _mock_files: Dict[str, Dict[str, Any]] = {}
 _mock_profile_images: Dict[str, str] = {}
 
+def reset_test_stores() -> None:
+    """Clears isolated in-memory test double stores and caches between automated tests."""
+    _mock_profiles.clear()
+    _mock_skills.clear()
+    _mock_interests.clear()
+    _mock_selections.clear()
+    _mock_files.clear()
+    _mock_profile_images.clear()
+    clear_profile_cache()
+
 def is_valid_supabase_config() -> bool:
     """Checks whether valid non-placeholder Supabase credentials are configured."""
-    if not SUPABASE_URL or not SUPABASE_SECRET_KEY:
+    url = SUPABASE_URL or os.getenv("SUPABASE_URL", "")
+    key = SUPABASE_SECRET_KEY or os.getenv("SUPABASE_SECRET_KEY") or os.getenv("SUPABASE_SERVICE_ROLE_KEY") or ""
+    if not url or not key:
         return False
-    if "your-project-id" in SUPABASE_URL or "your-supabase" in SUPABASE_SECRET_KEY:
+    if "your-project-id" in url or "your-supabase" in key:
+        return False
+    if not url.startswith(("https://", "http://")):
         return False
     return True
 
@@ -50,82 +67,138 @@ def is_explicit_test_mode() -> bool:
         or "pytest" in sys.modules
     )
 
+def is_live_db_tests_enabled() -> bool:
+    """Returns True only when a developer explicitly opts in to live DB tests."""
+    return os.getenv("RUN_LIVE_DB_TESTS", "").lower() in ("true", "1", "yes")
+
+def classify_db_error(exc: Exception) -> Tuple[str, str]:
+    """
+    Classifies low-level database/network errors into safe, actionable categories
+    without exposing credentials, keys, or raw stack traces.
+    """
+    msg = str(exc).lower()
+    if isinstance(exc, DatabaseUnavailableError):
+        return exc.error_type, str(exc)
+    if "getaddrinfo failed" in msg or "name or service not known" in msg or "nodename nor servname" in msg or "dns" in msg:
+        return "dns_failure", "Supabase database hostname could not be resolved (DNS/NXDOMAIN). The Supabase project may be paused or unavailable."
+    if "timeout" in msg or "timed out" in msg:
+        return "network_timeout", "Supabase database request timed out. Please retry in a moment."
+    if "invalid api key" in msg or "jwt" in msg or "unauthorized" in msg or "401" in msg:
+        return "invalid_credentials", "Supabase server authentication credentials are invalid or rejected."
+    if "permission denied" in msg or "403" in msg or "row-level security" in msg or "42501" in msg:
+        return "permission_denied", "Database permission policy rejected this operation."
+    if "connecterror" in msg or "connection refused" in msg or "connection" in msg:
+        return "connection_error", "Unable to establish a network connection to Supabase PostgreSQL."
+    return "database_error", "Database service is temporarily unavailable."
+
+def _raise_for_db_exception(exc: Exception, context: str) -> None:
+    """Raises DatabaseUnavailableError for connectivity/auth failures, or re-raises domain errors."""
+    if isinstance(exc, DatabaseUnavailableError):
+        raise exc
+    err_type, safe_msg = classify_db_error(exc)
+    if err_type in ("dns_failure", "network_timeout", "invalid_credentials", "permission_denied", "connection_error"):
+        logger.error(f"{context} ({err_type}): {exc}")
+        raise DatabaseUnavailableError(safe_msg, error_type=err_type) from exc
+    logger.error(f"{context}: {exc}")
+    raise exc
+
 def get_supabase_client():
     """
-    Returns official Supabase client instance if valid credentials exist.
-    In production mode, raises DatabaseUnavailableError if credentials are missing or unreachable.
+    Returns official Supabase client instance if valid credentials exist in non-test mode.
+    In automated test mode, always returns None (using isolated in-memory double) unless
+    RUN_LIVE_DB_TESTS=true is explicitly set.
     """
     global _supabase_client
+
+    # Fail-safe isolation: automated tests NEVER touch production Supabase by default
+    if is_explicit_test_mode() and not is_live_db_tests_enabled():
+        return None
+
     if _supabase_client is not None:
         return _supabase_client
 
     if is_valid_supabase_config():
         try:
-            from supabase import create_client
-            _supabase_client = create_client(SUPABASE_URL, SUPABASE_SECRET_KEY)
+            from supabase import create_client, ClientOptions
+            options = ClientOptions(postgrest_client_timeout=15, storage_client_timeout=20)
+            _supabase_client = create_client(SUPABASE_URL, SUPABASE_SECRET_KEY, options=options)
             logger.info("Supabase client initialized successfully with live endpoint.")
             return _supabase_client
         except Exception as e:
-            logger.error(f"Failed to initialize live Supabase client: {e}")
+            err_type, safe_msg = classify_db_error(e)
+            logger.error(f"Failed to initialize live Supabase client ({err_type}): {e}")
             if not is_explicit_test_mode():
-                raise DatabaseUnavailableError(
-                    "Supabase PostgreSQL connection failed. Verify SUPABASE_URL and SUPABASE_SECRET_KEY."
-                ) from e
+                raise DatabaseUnavailableError(safe_msg, error_type=err_type) from e
             return None
     else:
         if not is_explicit_test_mode():
             raise DatabaseUnavailableError(
-                "Valid SUPABASE_URL and SUPABASE_SECRET_KEY must be configured in server environment."
+                "Valid SUPABASE_URL and SUPABASE_SECRET_KEY must be configured in server environment.",
+                error_type="unconfigured"
             )
         return None
 
-# Attempt client initialization
-try:
-    get_supabase_client()
-except DatabaseUnavailableError as e:
-    logger.warning(f"[DATABASE NOTICE] {e}")
+# Attempt client initialization only outside test runner
+if not is_explicit_test_mode():
+    try:
+        get_supabase_client()
+    except DatabaseUnavailableError as e:
+        logger.warning(f"[DATABASE NOTICE] {e}")
 
 # -----------------------------------------------------------------------------
 # Database Health & Connectivity Check
 # -----------------------------------------------------------------------------
 def check_db_health() -> Dict[str, Any]:
     """
-    Performs a non-destructive verification of database connectivity.
+    Performs a non-destructive verification of database connectivity and classifies errors.
     """
+    endpoint_label = (
+        SUPABASE_URL.split("//")[-1].split(".")[0] + ".supabase.co"
+        if "//" in SUPABASE_URL
+        else "unconfigured"
+    )
     try:
         client = get_supabase_client()
         if client is not None:
             # Harmless query: check table existence and read at most 1 record
-            res = client.table("student_profiles").select("firebase_uid").limit(1).execute()
+            client.table("student_profiles").select("firebase_uid").limit(1).execute()
             return {
                 "status": "connected",
                 "provider": "Supabase PostgreSQL",
-                "endpoint": SUPABASE_URL.split("//")[-1].split(".")[0] + ".supabase.co" if "//" in SUPABASE_URL else "configured",
+                "endpoint": endpoint_label,
                 "live": True,
+                "error_type": None,
                 "error": None
             }
     except Exception as e:
+        err_type, safe_msg = classify_db_error(e)
         if not is_explicit_test_mode():
             return {
                 "status": "error",
                 "provider": "Supabase PostgreSQL",
+                "endpoint": endpoint_label,
                 "live": False,
-                "error": str(e)
+                "error_type": err_type,
+                "error": safe_msg
             }
 
     if is_explicit_test_mode():
         return {
             "status": "testing_mode",
             "provider": "Isolated Test Double Store",
+            "endpoint": "in-memory",
             "live": False,
+            "error_type": None,
             "error": "Test mode active with isolated memory store."
         }
     else:
         return {
             "status": "unconfigured",
             "provider": "Supabase PostgreSQL",
+            "endpoint": "unconfigured",
             "live": False,
-            "error": "Valid SUPABASE_URL and SUPABASE_SECRET_KEY not yet supplied in .env"
+            "error_type": "unconfigured",
+            "error": "Valid SUPABASE_URL and SUPABASE_SECRET_KEY not yet supplied in environment."
         }
 
 # -----------------------------------------------------------------------------
@@ -184,8 +257,7 @@ def get_student_profile(firebase_uid: str) -> Optional[Dict[str, Any]]:
                 return profile
             return None
         except Exception as e:
-            logger.error(f"Error fetching profile from Supabase: {e}")
-            raise e
+            _raise_for_db_exception(e, "Error fetching profile from Supabase")
     elif is_explicit_test_mode():
         if firebase_uid in _mock_profiles:
             profile = dict(_mock_profiles[firebase_uid])
@@ -242,8 +314,7 @@ def upsert_student_profile(firebase_uid: str, data: Dict[str, Any]) -> Dict[str,
 
             return get_student_profile(firebase_uid) or record
         except Exception as e:
-            logger.error(f"Error upserting profile to Supabase: {e}")
-            raise e
+            _raise_for_db_exception(e, "Error upserting profile to Supabase")
     elif is_explicit_test_mode():
         if firebase_uid not in _mock_profiles:
             record["created_at"] = now_iso
@@ -285,21 +356,31 @@ def get_student_skills(firebase_uid: str) -> List[str]:
                         skills.append(sk[0]["skill_name"])
             return skills
         except Exception as e:
-            logger.error(f"Error fetching student skills: {e}")
-            return []
+            _raise_for_db_exception(e, "Error fetching student skills")
     elif is_explicit_test_mode():
         return list(_mock_skills.get(firebase_uid, []))
     else:
         raise DatabaseUnavailableError("Supabase PostgreSQL connection is unavailable.")
 
 def set_student_skills(firebase_uid: str, skills: List[str], confirmation_source: str = "manual") -> bool:
-    """Updates/replaces student skills in normalized tables."""
+    """Updates/replaces student skills in normalized tables with duplicate prevention."""
     clear_profile_cache(firebase_uid)
-    clean_skills = [s.strip() for s in skills if s and s.strip()]
+    # Deduplicate case-insensitively while preserving formatting
+    seen_skills = set()
+    clean_skills = []
+    for s in skills:
+        if s and s.strip():
+            stripped = s.strip()
+            low = stripped.lower()
+            if low not in seen_skills:
+                seen_skills.add(low)
+                clean_skills.append(stripped)
+
     client = get_supabase_client()
     if client is not None:
         try:
             client.table("student_skills").delete().eq("firebase_uid", firebase_uid).execute()
+            inserted_sids = set()
             for sname in clean_skills:
                 s_res = client.table("skills").select("skill_id").eq("skill_name", sname).execute()
                 if s_res.data and len(s_res.data) > 0:
@@ -308,7 +389,8 @@ def set_student_skills(firebase_uid: str, skills: List[str], confirmation_source
                     new_s = client.table("skills").insert({"skill_name": sname, "skill_category": "Technical"}).execute()
                     sid = new_s.data[0]["skill_id"] if new_s.data else None
 
-                if sid is not None:
+                if sid is not None and sid not in inserted_sids:
+                    inserted_sids.add(sid)
                     client.table("student_skills").insert({
                         "firebase_uid": firebase_uid,
                         "skill_id": sid,
@@ -316,8 +398,7 @@ def set_student_skills(firebase_uid: str, skills: List[str], confirmation_source
                     }).execute()
             return True
         except Exception as e:
-            logger.error(f"Error setting student skills: {e}")
-            raise e
+            _raise_for_db_exception(e, "Error setting student skills")
     elif is_explicit_test_mode():
         _mock_skills[firebase_uid] = clean_skills
         return True
@@ -343,21 +424,31 @@ def get_student_interests(firebase_uid: str) -> List[str]:
                         domains.append(dom[0]["domain_name"])
             return domains
         except Exception as e:
-            logger.error(f"Error fetching student interests: {e}")
-            return []
+            _raise_for_db_exception(e, "Error fetching student interests")
     elif is_explicit_test_mode():
         return list(_mock_interests.get(firebase_uid, []))
     else:
         raise DatabaseUnavailableError("Supabase PostgreSQL connection is unavailable.")
 
 def set_student_interests(firebase_uid: str, domains: List[str]) -> bool:
-    """Updates/replaces career domain interests for a student."""
+    """Updates/replaces career domain interests for a student with duplicate prevention."""
     clear_profile_cache(firebase_uid)
-    clean_domains = [d.strip() for d in domains if d and d.strip()]
+    # Deduplicate case-insensitively while preserving formatting
+    seen_domains = set()
+    clean_domains = []
+    for d in domains:
+        if d and d.strip():
+            stripped = d.strip()
+            low = stripped.lower()
+            if low not in seen_domains:
+                seen_domains.add(low)
+                clean_domains.append(stripped)
+
     client = get_supabase_client()
     if client is not None:
         try:
             client.table("student_interests").delete().eq("firebase_uid", firebase_uid).execute()
+            inserted_dids = set()
             for dname in clean_domains:
                 d_res = client.table("career_domains").select("domain_id").eq("domain_name", dname).execute()
                 if d_res.data and len(d_res.data) > 0:
@@ -366,15 +457,15 @@ def set_student_interests(firebase_uid: str, domains: List[str]) -> bool:
                     new_d = client.table("career_domains").insert({"domain_name": dname}).execute()
                     did = new_d.data[0]["domain_id"] if new_d.data else None
 
-                if did is not None:
+                if did is not None and did not in inserted_dids:
+                    inserted_dids.add(did)
                     client.table("student_interests").insert({
                         "firebase_uid": firebase_uid,
                         "domain_id": did
                     }).execute()
             return True
         except Exception as e:
-            logger.error(f"Error setting student interests: {e}")
-            raise e
+            _raise_for_db_exception(e, "Error setting student interests")
     elif is_explicit_test_mode():
         _mock_interests[firebase_uid] = clean_domains
         return True
@@ -429,8 +520,7 @@ def create_file_record(file_data: Dict[str, Any]) -> Dict[str, Any]:
             res = client.table("student_files").insert(record).execute()
             return res.data[0] if res.data else record
         except Exception as e:
-            logger.error(f"Error creating file metadata in Supabase: {e}")
-            raise e
+            _raise_for_db_exception(e, "Error creating file metadata in Supabase")
     elif is_explicit_test_mode():
         _mock_files[file_id] = record
         return record
@@ -447,8 +537,7 @@ def get_file_record(file_id: str, firebase_uid: str) -> Optional[Dict[str, Any]]
                 return dict(res.data[0])
             return None
         except Exception as e:
-            logger.error(f"Error fetching file metadata: {e}")
-            raise e
+            _raise_for_db_exception(e, "Error fetching file metadata")
     elif is_explicit_test_mode():
         f = _mock_files.get(file_id)
         if f and f.get("firebase_uid") == firebase_uid:
@@ -468,8 +557,7 @@ def list_student_files(firebase_uid: str, file_category: Optional[str] = None) -
             res = query.order("created_at", desc=True).execute()
             return res.data or []
         except Exception as e:
-            logger.error(f"Error listing student files: {e}")
-            raise e
+            _raise_for_db_exception(e, "Error listing student files")
     elif is_explicit_test_mode():
         results = [
             dict(f) for f in _mock_files.values()
@@ -490,8 +578,7 @@ def delete_file_record(file_id: str, firebase_uid: str) -> bool:
             res = client.table("student_files").delete().eq("id", file_id).eq("firebase_uid", firebase_uid).execute()
             return True
         except Exception as e:
-            logger.error(f"Error deleting file record: {e}")
-            raise e
+            _raise_for_db_exception(e, "Error deleting file record")
     elif is_explicit_test_mode():
         if file_id in _mock_files and _mock_files[file_id].get("firebase_uid") == firebase_uid:
             del _mock_files[file_id]
@@ -509,10 +596,12 @@ def set_profile_image(firebase_uid: str, file_id: Optional[str]) -> bool:
             client.table("student_profiles").update({"profile_image_file_id": file_id}).eq("firebase_uid", firebase_uid).execute()
             return True
         except Exception as e:
-            logger.error(f"Error updating profile image pointer: {e}")
-            raise e
+            _raise_for_db_exception(e, "Error updating profile image pointer")
     elif is_explicit_test_mode():
-        _mock_profile_images[firebase_uid] = file_id or ""
+        if file_id:
+            _mock_profile_images[firebase_uid] = file_id
+        else:
+            _mock_profile_images.pop(firebase_uid, None)
         if firebase_uid in _mock_profiles:
             _mock_profiles[firebase_uid]["profile_image_file_id"] = file_id
         return True
@@ -522,8 +611,11 @@ def set_profile_image(firebase_uid: str, file_id: Optional[str]) -> bool:
 def get_profile_image_file_id(firebase_uid: str) -> Optional[str]:
     """Retrieves current profile image file ID for student."""
     profile = get_student_profile(firebase_uid)
-    if profile:
+    if profile and profile.get("profile_image_file_id"):
         return profile.get("profile_image_file_id")
+    if is_explicit_test_mode() and get_supabase_client() is None:
+        val = _mock_profile_images.get(firebase_uid)
+        return val if val else None
     return None
 
 # -----------------------------------------------------------------------------
@@ -548,8 +640,7 @@ def get_student_selected_career(firebase_uid: str) -> Optional[Dict[str, Any]]:
                 return res.data[0]
             return None
         except Exception as e:
-            logger.error(f"Error fetching student selected career: {e}")
-            raise e
+            _raise_for_db_exception(e, "Error fetching student selected career")
     elif is_explicit_test_mode():
         role_id = _mock_selections.get(firebase_uid)
         if role_id is not None:
@@ -579,8 +670,7 @@ def set_student_selected_career(firebase_uid: str, role_id: int) -> Dict[str, An
             res = client.table("student_career_selections").insert(record).execute()
             return res.data[0] if res.data else record
         except Exception as e:
-            logger.error(f"Error saving selected career: {e}")
-            raise e
+            _raise_for_db_exception(e, "Error saving selected career")
     elif is_explicit_test_mode():
         _mock_selections[firebase_uid] = int(role_id)
         return record
@@ -691,22 +781,24 @@ def get_internships_for_role(role_title: str = "Engineering", domain: Optional[s
         {
             "internship_id": 1,
             "role_title": f"{role_title} Intern",
-            "source_platform": "LinkedIn Jobs",
+            "source_platform": "LinkedIn Job Search",
             "application_url": f"https://www.linkedin.com/jobs/search/?keywords={safe_title}%20Intern",
-            "description": f"Verified live job search feed for student internship and graduate openings in {role_title}.",
+            "description": f"Live LinkedIn search query for {role_title} internship and graduate openings (not a curated vacancy list).",
             "eligibility": "B.Tech / B.E. Students (Year 2 to Final Year)",
             "is_curated_search": True,
-            "verification_date": "2026-10-29"
+            "is_search_link": True,
+            "is_live_verified_listing": False,
         },
         {
             "internship_id": 2,
             "role_title": f"Junior {role_title} Apprenticeship",
-            "source_platform": "Wellfound (formerly AngelList)",
+            "source_platform": "Wellfound Search",
             "application_url": f"https://wellfound.com/jobs?role={safe_title}",
-            "description": "High-growth startup internships and entry-level positions.",
+            "description": "External Wellfound startup jobs search query link for entry-level roles.",
             "eligibility": "Pre-final and Final Year Engineering Undergraduates",
             "is_curated_search": True,
-            "verification_date": "2026-10-29"
+            "is_search_link": True,
+            "is_live_verified_listing": False,
         }
     ]
 

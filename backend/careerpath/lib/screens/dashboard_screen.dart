@@ -1,5 +1,6 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../models/models.dart';
 import '../services/api_service.dart';
@@ -30,7 +31,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   late List<JobRole> _allRoles;
   late List<JobRole> _filteredRoles;
   final TextEditingController _searchCtrl = TextEditingController();
-  String _selectedFilter = 'All'; // 'All', 'High Match (>=50%)', 'Low Gap'
+  String _selectedFilter = 'All'; // 'All', 'Ready (>=70%)', 'High Match (>=50%)'
   String? _profileImageUrl;
   bool _isUpdatingImage = false;
   JobRole? _selectedCareer;
@@ -212,6 +213,29 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
+  Future<void> _openMyResumesSheet() async {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        return _DashboardResumesSheet(
+          onUploadNew: () async {
+            Navigator.pop(ctx);
+            await Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => OnboardingWizardScreen(currentUser: widget.userProfile),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
   @override
   void dispose() {
     _searchCtrl.dispose();
@@ -305,6 +329,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
         actions: [
           IconButton(
+            tooltip: 'My Private Resumes',
+            icon: const Icon(Icons.description_outlined, color: AppTheme.textSecondary),
+            onPressed: _openMyResumesSheet,
+          ),
+          IconButton(
             tooltip: 'Update Profile & Stage',
             icon: const Icon(Icons.tune_rounded, color: AppTheme.textSecondary),
             onPressed: () {
@@ -346,6 +375,30 @@ class _DashboardScreenState extends State<DashboardScreen> {
             // Target Career Goal Card (if selected)
             if (_selectedCareer != null) ...[
               _buildSelectedCareerBanner(_selectedCareer!),
+            ],
+
+            if (_allRoles.any((r) => r.isFallbackMatch)) ...[
+              Container(
+                margin: const EdgeInsets.only(bottom: 16),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                decoration: BoxDecoration(
+                  color: AppTheme.accentAmber.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppTheme.accentAmber.withValues(alpha: 0.3)),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.info_outline_rounded, size: 18, color: AppTheme.accentAmber),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        'Showing general O*NET catalog recommendations ranked by your skills because "${widget.userProfile.interestDomain}" has no direct curated filter.',
+                        style: AppTheme.fontBody(fontSize: 12, color: AppTheme.textPrimary),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ],
 
             // KPI Stat Cards Grid
@@ -830,13 +883,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
-        onTap: () {
-          Navigator.push(
+        onTap: () async {
+          await Navigator.push(
             context,
             MaterialPageRoute(
               builder: (_) => RoleDetailScreen(role: role, userProfile: widget.userProfile),
             ),
           );
+          if (!mounted) return;
+          final cachedTarget = ApiService.cachedSelectedCareer;
+          if (cachedTarget != null) {
+            final fullMatch = _allRoles.where((r) => r.onetCode == cachedTarget.onetCode).firstOrNull;
+            setState(() {
+              _selectedCareer = fullMatch ?? cachedTarget;
+            });
+          }
         },
         child: Padding(
           padding: const EdgeInsets.all(18),
@@ -1071,7 +1132,170 @@ class _DashboardScreenState extends State<DashboardScreen> {
             'Try adjusting your search keywords or clear filters.',
             style: AppTheme.fontBody(fontSize: 13, color: AppTheme.textSecondary),
           ),
+          if (_searchCtrl.text.isNotEmpty || _selectedFilter != 'All') ...[
+            const SizedBox(height: 14),
+            OutlinedButton.icon(
+              onPressed: () {
+                _searchCtrl.clear();
+                setState(() => _selectedFilter = 'All');
+                _filterRoles();
+              },
+              icon: const Icon(Icons.refresh_rounded, size: 16),
+              label: const Text('Reset Filters'),
+            ),
+          ],
         ],
+      ),
+    );
+  }
+}
+
+class _DashboardResumesSheet extends StatefulWidget {
+  final VoidCallback onUploadNew;
+
+  const _DashboardResumesSheet({required this.onUploadNew});
+
+  @override
+  State<_DashboardResumesSheet> createState() => _DashboardResumesSheetState();
+}
+
+class _DashboardResumesSheetState extends State<_DashboardResumesSheet> {
+  bool _loading = true;
+  String? _error;
+  List<Map<String, dynamic>> _resumes = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final list = await ApiService.listResumes();
+      if (!mounted) return;
+      setState(() {
+        _resumes = list;
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e.toString();
+        _loading = false;
+      });
+    }
+  }
+
+  Future<void> _download(String id) async {
+    try {
+      final url = await ApiService.getResumeDownloadUrl(id);
+      final uri = Uri.parse(url);
+      if (await canLaunchUrl(uri)) {
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
+      }
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Download failed: $e'), backgroundColor: AppTheme.accentRose),
+      );
+    }
+  }
+
+  Future<void> _delete(String id) async {
+    try {
+      await ApiService.deleteResume(id);
+      if (!mounted) return;
+      setState(() => _resumes.removeWhere((r) => r['id']?.toString() == id));
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Delete failed: $e'), backgroundColor: AppTheme.accentRose),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppTheme.borderLight,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text('My Private Resumes', style: AppTheme.fontHeading(fontSize: 18, fontWeight: FontWeight.w700)),
+                TextButton.icon(
+                  onPressed: widget.onUploadNew,
+                  icon: const Icon(Icons.upload_file_rounded, size: 16),
+                  label: const Text('Upload New'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            if (_loading)
+              const Padding(
+                padding: EdgeInsets.all(24),
+                child: Center(child: CircularProgressIndicator()),
+              )
+            else if (_error != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Text(_error!, style: AppTheme.fontBody(color: AppTheme.accentRose, fontSize: 13)),
+              )
+            else if (_resumes.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                child: Text(
+                  'No resumes uploaded yet. Upload a PDF resume during onboarding or via "Upload New".',
+                  style: AppTheme.fontBody(color: AppTheme.textSecondary, fontSize: 13),
+                ),
+              )
+            else
+              ..._resumes.map((r) {
+                final id = (r['id'] ?? '').toString();
+                final name = (r['filename'] ?? 'resume.pdf').toString();
+                return ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.picture_as_pdf_rounded, color: AppTheme.accentRose),
+                  title: Text(name, style: AppTheme.fontBody(fontWeight: FontWeight.w600, fontSize: 13.5)),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        tooltip: 'Download',
+                        icon: const Icon(Icons.download_rounded, color: AppTheme.primaryIndigo),
+                        onPressed: id.isEmpty ? null : () => _download(id),
+                      ),
+                      IconButton(
+                        tooltip: 'Delete',
+                        icon: const Icon(Icons.delete_outline_rounded, color: AppTheme.accentRose),
+                        onPressed: id.isEmpty ? null : () => _delete(id),
+                      ),
+                    ],
+                  ),
+                );
+              }),
+          ],
+        ),
       ),
     );
   }

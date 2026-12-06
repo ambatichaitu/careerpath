@@ -7,22 +7,20 @@
                          CAREERPATH VERIFICATION MATRIX
 ================================================================================
 1. Backend Python Test Suite (pytest):
-   - Command: python -m pytest test_backend.py -q
-   - Total Tests: 52 / 52 PASSED (100% Pass Rate)
-   - Scope: Auth, Security, Database Isolation, Email Verification Policy,
-            O*NET Recommendation Engine, Resume Extraction, Profile Images
-   - Execution Time: ~45 seconds
+   - Command: python -m pytest test_backend.py -v
+   - Total Tests: 59 / 59 PASSED (100% Pass Rate in isolated mock-store mode)
+   - Scope: Auth, Security, Database Isolation, Error Classification,
+            Domain Tracks, Email Verification Policy, O*NET Engine, Resumes, Images
 
 2. Frontend Flutter Test Suite (flutter test):
    - Command: flutter test
-   - Total Tests: 13 / 13 PASSED (100% Pass Rate)
-   - Scope: Login, Register, Dialogs, Email Verification Gate, Profile Models,
-            Dashboard Metrics, Onboarding Wizard, Role Detail Tabs, AuthConfig
-   - Execution Time: ~2.8 seconds
+   - Total Tests: 22 / 22 PASSED (100% Pass Rate across widget_test.dart & session_caching_test.dart)
+   - Scope: Login, Register, Mobile Viewport Overflow, Dialogs, Email Verification,
+            Onboarding Wizard, Custom Skills, Dashboard Filters, Role Detail Tabs, AI Chat
 
 3. Frontend Static Code Analysis (flutter analyze):
    - Command: flutter analyze
-   - Total Issues: 0 ERRORS, 0 WARNINGS, 0 LINTS (100% Clean across 35 Dart files)
+   - Total Issues: 0 ERRORS, 0 WARNINGS, 0 LINTS
 
 4. Target Testing Devices & Hardware:
    - Physical Samsung Galaxy S24 Ultra (SM-S928B, One UI 6.1 / Android 14)

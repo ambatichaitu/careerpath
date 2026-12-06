@@ -114,6 +114,7 @@ class JobRole {
   final List<CourseItem> courses;
   final List<InternshipItem> internships;
   final List<String> interviewQuestions;
+  final bool isFallbackMatch;
 
   List<String> get technicalSkills => [...matchedSkills, ...missingSkills];
 
@@ -135,6 +136,7 @@ class JobRole {
     required this.courses,
     required this.internships,
     required this.interviewQuestions,
+    this.isFallbackMatch = false,
   });
 
   factory JobRole.fromJson(Map<String, dynamic> json) {
@@ -175,6 +177,7 @@ class JobRole {
                (json['learning_resources'] as List<dynamic>?)?.map((e) => CourseItem.fromJson(e)).toList() ?? [],
       internships: (json['internships'] as List<dynamic>?)?.map((e) => InternshipItem.fromJson(e)).toList() ?? [],
       interviewQuestions: (json['interview_questions'] as List<dynamic>?)?.map((e) => e is Map ? (e['question_text'] ?? e.toString()).toString() : e.toString()).toList() ?? [],
+      isFallbackMatch: json['is_fallback_match'] == true,
     );
   }
 }
@@ -185,6 +188,7 @@ class CourseItem {
   final String platform;
   final String certification;
   final String searchUrl;
+  final bool isSearchLink;
 
   CourseItem({
     required this.skill,
@@ -192,6 +196,7 @@ class CourseItem {
     required this.platform,
     required this.certification,
     required this.searchUrl,
+    this.isSearchLink = false,
   });
 
   factory CourseItem.fromJson(Map<String, dynamic> json) {
@@ -201,6 +206,7 @@ class CourseItem {
       platform: json['platform'] ?? 'Coursera / edX',
       certification: json['certification'] ?? json['certification_name'] ?? '',
       searchUrl: json['search_url'] ?? json['external_url'] ?? '',
+      isSearchLink: json['is_search_link'] == true,
     );
   }
 }
@@ -211,6 +217,7 @@ class InternshipItem {
   final String applyUrl;
   final String? source;
   final String? eligibility;
+  final bool isSearchLink;
 
   InternshipItem({
     required this.role,
@@ -218,6 +225,7 @@ class InternshipItem {
     required this.applyUrl,
     this.source,
     this.eligibility,
+    this.isSearchLink = false,
   });
 
   factory InternshipItem.fromJson(Map<String, dynamic> json) {
@@ -227,6 +235,7 @@ class InternshipItem {
       applyUrl: json['apply_url'] ?? json['application_url'] ?? '',
       source: json['source_platform'] ?? json['source'],
       eligibility: json['eligibility'],
+      isSearchLink: json['is_search_link'] == true || json['is_curated_search'] == true,
     );
   }
 }

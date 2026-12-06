@@ -17,6 +17,7 @@ SKILL_ALIASES: Dict[str, str] = {
     "nodejs": "node.js",
     "reactjs": "react",
     "react.js": "react",
+    "nextjs": "next.js",
     "postgres": "postgresql",
     "pgsql": "postgresql",
     "cplusplus": "c++",
@@ -31,7 +32,133 @@ SKILL_ALIASES: Dict[str, str] = {
     "solid works": "solidworks",
     "aws": "amazon web services",
     "gcp": "google cloud platform",
+    "azure": "microsoft azure",
+    "html5": "html",
+    "css3": "css",
+    "xhtml": "html",
+    "sklearn": "scikit-learn",
+    "scikit learn": "scikit-learn",
+    "dotnet": ".net",
+    ".net core": ".net",
+    ".net framework": ".net",
+    "dot net": ".net",
+    "tsql": "transact-sql",
+    "t-sql": "transact-sql",
+    "plsql": "oracle pl/sql",
+    "pl/sql": "oracle pl/sql",
+    "powerbi": "power bi",
+    "power-bi": "power bi",
+    "terraform": "ibm terraform",
+    "ansible": "ansible software",
+    "splunk": "splunk enterprise",
+    "nessus": "tenable nessus",
+    "ml": "machine learning",
 }
+
+COMPOUND_SKILL_SPLITS: Dict[str, List[str]] = {
+    "html/css": ["HTML", "CSS"],
+    "html / css": ["HTML", "CSS"],
+    "html & css": ["HTML", "CSS"],
+    "html and css": ["HTML", "CSS"],
+    "c/c++": ["C", "C++"],
+    "c / c++": ["C", "C++"],
+}
+
+RIASEC_CATEGORIES = {
+    "realistic",
+    "investigative",
+    "artistic",
+    "social",
+    "enterprising",
+    "conventional",
+}
+
+# Curated domain track -> verified O*NET SOC codes.
+# Prevents broad substring matching across unrelated occupations and guarantees
+# relevant roles for every track in OnboardingWizardScreen.
+_SOFTWARE_SOC_CODES = {
+    "15-1252.00", "15-1251.00", "15-1254.00", "15-1253.00",
+    "15-1255.00", "15-1255.01", "15-1299.01", "15-1299.07",
+    "15-1299.08", "15-1211.00", "15-1221.00", "15-1243.00",
+    "15-1299.09", "11-3021.00",
+}
+_DATA_SOC_CODES = {
+    "15-2051.00", "15-2051.01", "15-2051.02", "15-1243.01",
+    "15-1242.00", "15-1243.00", "15-1221.00", "15-1211.00",
+    "15-1211.01", "15-2031.00", "15-2041.00", "15-2041.01",
+    "15-2099.01",
+}
+_CLOUD_DEVOPS_SOC_CODES = {
+    "15-1299.08", "15-1244.00", "15-1241.00", "15-1299.05",
+    "15-1252.00", "15-1254.00", "15-1242.00", "15-1243.00",
+    "15-1299.01", "15-1231.00", "15-1299.09",
+}
+_CYBERSECURITY_SOC_CODES = {
+    "15-1212.00", "15-1299.04", "15-1299.05", "15-1299.06",
+    "15-1241.00", "15-1244.00", "15-1231.00", "15-1299.08",
+    "11-3021.00",
+}
+_MECHANICAL_SOC_CODES = {
+    "17-2141.00", "17-2141.01", "17-2141.02", "17-2199.05",
+    "17-2199.08", "17-2011.00", "17-2112.03", "17-2121.00",
+    "17-2131.00", "17-3013.00", "17-3027.00", "17-3024.00",
+    "17-3024.01",
+}
+_CIVIL_SOC_CODES = {
+    "17-2051.00", "17-2051.01", "17-2051.02", "17-2081.00",
+    "17-2151.00", "17-3011.00", "17-3022.00", "17-2111.02",
+}
+_ELECTRONICS_SOC_CODES = {
+    "17-2071.00", "17-2072.00", "17-2061.00", "17-2072.01",
+    "17-2199.05", "17-2199.06", "17-2199.07", "17-2199.08",
+    "17-2199.10", "17-2199.11", "15-1241.01",
+}
+
+DOMAIN_ROLE_MAP: Dict[str, set] = {
+    "software": _SOFTWARE_SOC_CODES,
+    "software engineering": _SOFTWARE_SOC_CODES,
+    "computer science": _SOFTWARE_SOC_CODES,
+    "cs": _SOFTWARE_SOC_CODES,
+    "web development": _SOFTWARE_SOC_CODES,
+    "data": _DATA_SOC_CODES,
+    "data science": _DATA_SOC_CODES,
+    "ai": _DATA_SOC_CODES,
+    "ai & ml": _DATA_SOC_CODES,
+    "machine learning": _DATA_SOC_CODES,
+    "analytics": _DATA_SOC_CODES,
+    "cloud & devops": _CLOUD_DEVOPS_SOC_CODES,
+    "cloud": _CLOUD_DEVOPS_SOC_CODES,
+    "devops": _CLOUD_DEVOPS_SOC_CODES,
+    "cloud engineering": _CLOUD_DEVOPS_SOC_CODES,
+    "cybersecurity": _CYBERSECURITY_SOC_CODES,
+    "cyber security": _CYBERSECURITY_SOC_CODES,
+    "security": _CYBERSECURITY_SOC_CODES,
+    "information security": _CYBERSECURITY_SOC_CODES,
+    "infosec": _CYBERSECURITY_SOC_CODES,
+    "mechanical": _MECHANICAL_SOC_CODES,
+    "mechanical engineering": _MECHANICAL_SOC_CODES,
+    "civil": _CIVIL_SOC_CODES,
+    "civil engineering": _CIVIL_SOC_CODES,
+    "electronics": _ELECTRONICS_SOC_CODES,
+    "electrical": _ELECTRONICS_SOC_CODES,
+    "ece": _ELECTRONICS_SOC_CODES,
+    "eee": _ELECTRONICS_SOC_CODES,
+    "hardware": _ELECTRONICS_SOC_CODES,
+}
+
+def expand_student_skills(student_skills: List[str]) -> List[str]:
+    """Expands known compound skill tokens (e.g., HTML/CSS) into individual skills."""
+    expanded: List[str] = []
+    for skill in student_skills or []:
+        if not skill:
+            continue
+        cleaned = re.sub(r"\s+", " ", skill.strip())
+        parts = COMPOUND_SKILL_SPLITS.get(cleaned.lower())
+        if parts:
+            expanded.extend(parts)
+        else:
+            expanded.append(cleaned)
+    return expanded
 
 def normalize_skill(name: str) -> str:
     """Normalizes skill string for consistent matching and deduplication."""
@@ -44,57 +171,66 @@ def normalize_skill(name: str) -> str:
 def is_skill_match(student_skill: str, role_skill: str) -> bool:
     """
     Checks if a student's confirmed skill matches a required role skill.
-    Supports exact match, canonical aliases, and word-boundary inclusion
-    (e.g., 'AutoCAD' matches 'Autodesk AutoCAD', 'SQL' matches 'Microsoft SQL Server')
-    without triggering single-letter false positives ('c' matching 'AutoCAD').
+    Supports exact match, canonical aliases, compound splits ('HTML/CSS'),
+    and word-boundary inclusion without single-letter or Java/JavaScript false positives.
     """
-    s_norm = normalize_skill(student_skill)
     r_norm = normalize_skill(role_skill)
-
-    if not s_norm or not r_norm:
+    if not r_norm or not student_skill:
         return False
 
-    if s_norm == r_norm:
-        return True
+    for token in expand_student_skills([student_skill]):
+        s_norm = normalize_skill(token)
+        if not s_norm:
+            continue
 
-    # Avoid false positives for very short skill strings (e.g., 'c', 'r')
-    if len(s_norm) <= 1:
-        return False
+        if s_norm == r_norm:
+            return True
 
-    # Standalone word-boundary match (e.g. 'sql' in 'microsoft sql server', 'react' in 'react native')
-    # but prevent 'java' matching 'javascript'
-    pattern = r"(?<![a-z0-9])" + re.escape(s_norm) + r"(?![a-z0-9])"
-    if re.search(pattern, r_norm):
-        return True
+        # Avoid false positives for very short skill strings (e.g., 'c', 'r')
+        if len(s_norm) <= 1:
+            continue
+
+        # Standalone boundary match (e.g. 'sql' in 'structured query language sql',
+        # '.net' in 'microsoft .net framework', 'c++' in 'visual c++'),
+        # while preventing 'java' matching 'javascript'
+        pattern = r"(?<![a-z0-9])" + re.escape(s_norm) + r"(?![a-z0-9])"
+        if re.search(pattern, r_norm):
+            return True
 
     return False
 
 def build_roadmap(title: str, missing_skills: List[str], year: int) -> List[str]:
-    """Builds year-aware structured learning roadmap based on missing skills and academic year."""
-    top_missing = ", ".join(missing_skills[:3]) if missing_skills else "advanced system design & architecture"
+    """Builds year-aware structured learning roadmap combining skill-gap personalization and academic-year milestones."""
+    if missing_skills:
+        skill_focus = ", ".join(missing_skills[:3])
+        gap_clause = f"prioritizing missing O*NET role skills: {skill_focus}"
+    else:
+        skill_focus = f"advanced {title} architecture & production systems"
+        gap_clause = f"building deeper mastery in {skill_focus}"
+
     if year <= 1:
         return [
-            "Year 1 Fundamentals: Build core algorithmic problem-solving and programming basics.",
-            f"Intro to Tooling: Begin getting familiar with {top_missing}.",
-            "Join engineering clubs, participate in beginner hackathons, and set up a clean GitHub profile."
+            "[Foundation Template] Year 1 Fundamentals: Build core algorithmic problem-solving and programming basics.",
+            f"[Skill-Personalized] Intro to Tooling: Get hands-on with {skill_focus}.",
+            "[Career Readiness Template] Join engineering clubs, participate in beginner hackathons, and set up a clean GitHub profile.",
         ]
     elif year == 2:
         return [
-            f"Year 2 Core Tooling: Build 2-3 production-grade portfolio projects using {top_missing}.",
-            "Data Structures & Object-Oriented Design: Solve weekly coding challenges and push to GitHub.",
-            "Complete guided certifications and prepare your resume for junior-year internship hunting."
+            f"[Skill-Personalized] Year 2 Core Tooling: Build 2-3 applied portfolio projects {gap_clause}.",
+            "[Foundation Template] Data Structures & Object-Oriented Design: Solve weekly coding challenges and push to GitHub.",
+            "[Career Readiness Template] Complete guided certifications and prepare your resume for junior-year internships.",
         ]
     elif year == 3:
         return [
-            f"Year 3 Skill Gap Closure: Earn recognized industry credentials in {top_missing}.",
-            f"Capstone Execution: Develop an end-to-end applied engineering project tailored to {title}.",
-            "Aggressively apply for summer internships once your Career Profile Match crosses 50%."
+            f"[Skill-Personalized] Year 3 Skill Gap Closure: Target practical projects and credentials {gap_clause}.",
+            f"[Career Readiness Template] Capstone Execution: Develop an end-to-end applied project tailored to {title}.",
+            "[Career Readiness Template] Apply for summer internships once your Career Profile Match crosses 50%.",
         ]
     else:
         return [
-            f"Final Year Placement Prep: Master technical interview rounds focusing on {top_missing}.",
-            "System Design & Past Candidate Questions: Daily problem solving and mock peer interviews.",
-            "Resume ATS Optimization: Align your bullet points with top in-demand role keywords."
+            f"[Skill-Personalized] Final Year Placement Prep: Master technical interview rounds focusing on {skill_focus}.",
+            "[Foundation Template] System Design & Past Candidate Questions: Practice problem solving and mock peer interviews.",
+            "[Career Readiness Template] Resume ATS Optimization: Align your bullet points with top in-demand role keywords.",
         ]
 
 def prioritize_skills_to_learn(missing_skills: List[str], in_demand_skills: List[str]) -> List[str]:
@@ -127,10 +263,10 @@ class RecommendationEngine:
         in_demand_skills = role.get("in_demand_skills", []) or []
         essential_skills = role.get("essential_skills", []) or []
         
-        # Deduplicate student skills using normalization
+        # Expand compound tokens (e.g. HTML/CSS) and deduplicate student skills via normalization
         unique_student_skills: List[str] = []
         seen_student_norms = set()
-        for s in student_skills:
+        for s in expand_student_skills(student_skills):
             if not s:
                 continue
             norm = normalize_skill(s)
@@ -194,26 +330,29 @@ class RecommendationEngine:
         # Dynamic roadmap based on missing skills and academic year
         roadmap = build_roadmap(title, recommended_next, academic_year)
 
-        # Curated external courses references
+        # Curated external course search links (explicitly marked as search queries)
         courses_and_certs = [
             {
                 "skill": skill,
-                "course_title": f"Master {skill} for {title}",
-                "platform": "Coursera / edX / Official Docs",
-                "certification": f"Professional {skill} Credential",
-                "search_url": f"https://www.coursera.org/search?query={skill.replace(' ', '%20')}"
+                "course_title": f"Explore {skill} Courses for {title}",
+                "platform": "Coursera Search",
+                "certification": f"Recommended focus: {skill}",
+                "search_url": f"https://www.coursera.org/search?query={skill.replace(' ', '%20')}",
+                "is_search_link": True,
             }
             for skill in recommended_next[:6]
         ]
 
-        # Sourced internship references
+        # External internship search query link (not a scraped live vacancy)
         internships = [
             {
                 "role": f"{title} Intern",
-                "type": "Summer / Graduate Internship",
+                "type": "External Internship Search",
                 "apply_url": f"https://www.linkedin.com/jobs/search/?keywords={title.replace(' ', '%20')}%20Intern",
-                "source": "LinkedIn Jobs & Official Portals",
-                "eligibility": f"Engineering Students (Year {academic_year}+)"
+                "source": "LinkedIn Job Search",
+                "eligibility": f"Engineering Students (Year {academic_year}+)",
+                "is_search_link": True,
+                "is_live_verified_listing": False,
             }
         ]
 
@@ -244,10 +383,34 @@ class RecommendationEngine:
             "recommended_next_skills": recommended_next[:5],
             "explanation": explanation,
             "roadmap": roadmap,
+            "roadmap_is_template_guided": True,
+            "is_fallback_match": False,
             "courses_and_certs": courses_and_certs,
             "internships": internships,
             "interview_questions": interview_questions
         }
+
+    @staticmethod
+    def _matches_domain(role: Dict[str, Any], interest_clean: str) -> bool:
+        """Filters roles using curated track SOC codes, RIASEC category, or scoped title/interest match."""
+        if not interest_clean or interest_clean == "all":
+            return True
+
+        onet_code = (role.get("onet_code") or "").strip()
+        role_interest = (role.get("primary_interest") or "").strip().lower()
+        role_title = (role.get("title") or "").strip().lower()
+
+        if interest_clean in DOMAIN_ROLE_MAP:
+            return onet_code in DOMAIN_ROLE_MAP[interest_clean]
+
+        if interest_clean in RIASEC_CATEGORIES:
+            return role_interest == interest_clean
+
+        pattern = r"(?<![a-z0-9])" + re.escape(interest_clean) + r"(?![a-z0-9])"
+        return bool(
+            interest_clean in role_interest
+            or re.search(pattern, role_title)
+        )
 
     @classmethod
     def rank_roles(
@@ -267,40 +430,45 @@ class RecommendationEngine:
         search_clean = (search_query or "").strip().lower()
         interest_clean = (interest_domain or "").strip().lower()
 
-        evaluated = []
-        for idx, role in enumerate(roles):
-            role_title = role.get("title", "")
-            role_desc = role.get("description", "")
-            role_interest = role.get("primary_interest", "")
-            role_tech = role.get("technical_skills", [])
+        def _evaluate(apply_domain_filter: bool, mark_fallback: bool = False) -> List[Dict[str, Any]]:
+            matches: List[Dict[str, Any]] = []
+            for idx, role in enumerate(roles):
+                role_title = role.get("title", "")
+                role_desc = role.get("description", "")
+                role_tech = role.get("technical_skills", [])
 
-            # Filter by interest domain if specified
-            if interest_clean and interest_clean != "all":
-                domain_match = (
-                    interest_clean in role_interest.lower()
-                    or interest_clean in role_title.lower()
-                    or interest_clean in role_desc.lower()
-                )
-                if not domain_match:
+                if apply_domain_filter and not cls._matches_domain(role, interest_clean):
                     continue
 
-            # Filter by search query if specified
-            if search_clean:
-                search_match = (
-                    search_clean in role_title.lower()
-                    or search_clean in role_desc.lower()
-                    or any(search_clean in s.lower() for s in role_tech)
-                )
-                if not search_match:
-                    continue
+                if search_clean:
+                    search_match = (
+                        search_clean in role_title.lower()
+                        or search_clean in role_desc.lower()
+                        or any(search_clean in s.lower() for s in role_tech)
+                    )
+                    if not search_match:
+                        continue
 
-            match_data = cls.match_role(
-                role=role,
-                student_skills=student_skills,
-                academic_year=academic_year,
-                role_index=idx + 1
-            )
-            evaluated.append(match_data)
+                match_data = cls.match_role(
+                    role=role,
+                    student_skills=student_skills,
+                    academic_year=academic_year,
+                    role_index=idx + 1
+                )
+                if mark_fallback:
+                    match_data["is_fallback_match"] = True
+                    match_data["explanation"] = (
+                        f"[General Catalog Fallback for '{interest_domain}'] "
+                        + match_data["explanation"]
+                    )
+                matches.append(match_data)
+            return matches
+
+        evaluated = _evaluate(apply_domain_filter=True, mark_fallback=False)
+
+        # Explicit labeled fallback only if a domain filter matched 0 roles and no search filter was given
+        if not evaluated and interest_clean and interest_clean != "all" and not search_clean:
+            evaluated = _evaluate(apply_domain_filter=False, mark_fallback=True)
 
         # Deterministic ranking:
         # 1. Primary: readiness_score (descending)

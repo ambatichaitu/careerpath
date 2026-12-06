@@ -49,7 +49,7 @@
 |           DATA STORAGE            | |               OBJECT STORAGE              |
 |                                   | |                                           |
 |       Supabase PostgreSQL         | |             Supabase Storage              |
-|   - 12 Relational Tables          | |   - resumes (Private Bucket, 5MB Max)     |
+|   - 13 Relational Tables          | |   - resumes (Private Bucket, 5MB Max)     |
 |   - Row-Level Security (RLS)      | |   - profile-images (Private, 2MB Max)     |
 |   - O*NET Career & Skill Mappings | |   - PyMuPDF / PIL Sanitization            |
 +-----------------------------------+ +-------------------------------------------+
@@ -82,7 +82,7 @@
 - Fail-safe architecture: unconfigured cloud connections trigger explicit `DatabaseUnavailableError` mapped to HTTP 503 instead of masking errors.
 
 ### D. Database Tier (Supabase PostgreSQL)
-- Relational schema of 12 tables managing profiles, skills, domain interests, career catalogs, learning resources, and target selections.
+- Relational schema of 13 tables managing profiles, skills, domain interests, career catalogs, learning resources, target selections, and student file metadata (`student_files`).
 - Tables enforce Row-Level Security (RLS) policies as defense-in-depth against unauthorized access.
 
 ### E. Private Storage Tier (Supabase Storage)

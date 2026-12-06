@@ -63,7 +63,7 @@ You should see:
 ```
 INFO: Uvicorn running on http://0.0.0.0:8000
 [INFO] Loaded 901 roles from master_roles.json
-[INFO] Loaded 408 skills from skills_dictionary.json
+[INFO] Loaded 437 skills from skills_dictionary.json
 ```
 Verify health in your browser at `http://127.0.0.1:8000/`.
 
