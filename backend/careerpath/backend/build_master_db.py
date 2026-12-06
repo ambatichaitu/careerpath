@@ -43,7 +43,7 @@ for code in sorted(common_codes):
     if not tech_skills:
         tech_skills = role_sw['Workplace Example'].unique().tolist()[:10]
     
-    tech_skills = tech_skills[:15]
+    tech_skills = tech_skills[:30]
     all_unique_skills.update(tech_skills)
     
     role_ess = ess[(ess['O*NET-SOC Code'] == code) & (ess['Scale Name'] == 'Importance') & (ess['Data Value'] >= 3.5)]
@@ -62,7 +62,7 @@ for code in sorted(common_codes):
         "description": role_row['Description'],
         "primary_interest": top_interest,
         "riasec_scores": interests,
-        "in_demand_skills": in_demand[:8],
+        "in_demand_skills": in_demand[:25],
         "technical_skills": tech_skills,
         "essential_skills": essential_list[:6],
         "typical_education": EDU_CATEGORY_MAP.get(top_edu_cat, "Bachelor's Degree")

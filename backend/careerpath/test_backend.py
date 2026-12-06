@@ -1301,3 +1301,160 @@ def test_stage8_starlette_rfc9110_deprecation_cleanliness():
         app.dependency_overrides.clear()
 
 
+def test_stage9_domain_tracks_curated_no_dead_ends():
+    """Stage 9: Verify every onboarding domain returns curated O*NET roles without unrelated noise."""
+    from recommendation_engine import RecommendationEngine
+
+    expected_titles = {
+        "Software": "Software Developers",
+        "Data": "Data Scientists",
+        "Cloud & DevOps": "Network and Computer Systems Administrators",
+        "Cybersecurity": "Information Security Analysts",
+        "Mechanical": "Mechanical Engineers",
+        "Civil": "Civil Engineers",
+        "Electronics": "Electrical Engineers",
+    }
+
+    for domain, required_title in expected_titles.items():
+        ranked, total = RecommendationEngine.rank_roles(
+            roles=ROLES_DB,
+            student_skills=["Python", "SQL", "AutoCAD", "Linux"],
+            interest_domain=domain,
+            academic_year=3,
+            limit=30,
+        )
+        assert total > 0, f"Domain '{domain}' must not return 0 roles"
+        titles = {r["title"] for r in ranked}
+        assert required_title in titles, f"Expected '{required_title}' inside domain '{domain}', got {titles}"
+        assert "Chief Executives" not in titles
+        assert "Musical Instrument Repairers and Tuners" not in titles
+        assert all(r["is_fallback_match"] is False for r in ranked)
+
+    # Unknown custom domain triggers labeled general fallback cleanly
+    fallback_roles, fallback_total = RecommendationEngine.rank_roles(
+        roles=ROLES_DB,
+        student_skills=["Python", "Docker"],
+        interest_domain="Quantum Basket Weaving",
+        limit=5,
+    )
+    assert fallback_total > 0
+    assert all(r["is_fallback_match"] is True for r in fallback_roles)
+
+
+def test_stage9_skill_aliases_and_compound_matching():
+    """Stage 9: Verify compound HTML/CSS split, alias matching, and Java vs JavaScript isolation."""
+    from recommendation_engine import is_skill_match
+
+    assert is_skill_match("HTML/CSS", "Hypertext markup language HTML") is True
+    assert is_skill_match("HTML/CSS", "Cascading style sheets CSS") is True
+    assert is_skill_match("Java", "Oracle Java") is True
+    assert is_skill_match("Java", "JavaScript") is False
+    assert is_skill_match("k8s", "Kubernetes") is True
+    assert is_skill_match("aws", "Amazon Web Services AWS software") is True
+    assert is_skill_match("sklearn", "Scikit-learn") is True
+    assert is_skill_match("dotnet", "Microsoft .NET Framework") is True
+    assert is_skill_match("C", "Cascading style sheets CSS") is False
+    assert is_skill_match("R", "React") is False
+
+
+def test_stage9_resume_parser_boundary_and_validation():
+    """Stage 9: Prevent C/R/Go/Java false positives in prose and enforce PDF size validation on /parse-resume."""
+    from main import extract_skills_from_text
+
+    prose = "Experienced software engineer learning JavaScript and going to career events with Python, SQL, and Kubernetes."
+    extracted_prose = extract_skills_from_text(prose, SKILLS_DICT)
+    assert "Python" in extracted_prose
+    assert "Kubernetes" in extracted_prose
+    assert "SQL" in extracted_prose
+    assert "JavaScript" in extracted_prose
+    assert "C" not in extracted_prose
+    assert "R" not in extracted_prose
+    assert "Go" not in extracted_prose
+    assert "Java" not in extracted_prose
+
+    explicit = "Technical Skills: C, C++, R, Go, .NET, AutoCAD."
+    extracted_explicit = extract_skills_from_text(explicit, SKILLS_DICT)
+    for expected in ["C", "C++", "R", "Go", ".NET", "AutoCAD"]:
+        assert expected in extracted_explicit, f"Missing '{expected}' in {extracted_explicit}"
+
+    # /parse-resume rejects >5 MB PDF with HTTP 413
+    app.dependency_overrides[get_current_user] = mock_verified_student
+    try:
+        oversized = b"%PDF-1.4\n" + (b"0" * (5 * 1024 * 1024 + 100))
+        r_big = client.post(
+            "/parse-resume",
+            files={"file": ("huge.pdf", oversized, "application/pdf")},
+        )
+        assert r_big.status_code == 413
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_stage9_database_error_classification_and_503_handler():
+    """Stage 9: Verify DB error taxonomy distinguishes DNS outages from timeouts and returns structured 503."""
+    from unittest.mock import patch
+    from database import classify_db_error, DatabaseUnavailableError
+
+    assert classify_db_error(Exception("[Errno 11001] getaddrinfo failed"))[0] == "dns_failure"
+    assert classify_db_error(Exception("[Errno -2] Name or service not known"))[0] == "dns_failure"
+    assert classify_db_error(TimeoutError("Read timed out"))[0] == "network_timeout"
+    assert classify_db_error(Exception("42501 permission denied for relation"))[0] == "permission_denied"
+
+    # Simulated 503 response includes error_type cleanly
+    with patch("main.get_student_profile", side_effect=DatabaseUnavailableError("DNS outage", error_type="dns_failure")):
+        app.dependency_overrides[get_current_user] = mock_verified_student
+        try:
+            r = client.get("/api/v1/profile")
+            assert r.status_code == 503
+            body = r.json()
+            assert body["error_type"] == "dns_failure"
+            assert "DNS outage" in body["detail"]
+        finally:
+            app.dependency_overrides.clear()
+
+
+def test_stage9_additional_routes_and_update_profile_isolation():
+    """Stage 9: Verify role skill-gap endpoint, resume listing isolation, onboarding status, and /update-profile isolation."""
+    app.dependency_overrides[get_current_user] = mock_student_a
+    try:
+        r_status_before = client.get("/api/v1/profile/onboarding-status")
+        assert r_status_before.status_code == 200
+        assert r_status_before.json()["onboarding_completed"] is False
+
+        client.put("/api/v1/profile", json={
+            "full_name": "Student A",
+            "branch": "CS",
+            "academic_year": "3",
+            "onboarding_completed": True,
+        })
+        client.put("/api/v1/profile/skills", json={"skills": ["Python", "SQL"]})
+
+        r_status_after = client.get("/api/v1/profile/onboarding-status")
+        assert r_status_after.status_code == 200
+        assert r_status_after.json()["onboarding_completed"] is True
+
+        r_skills_gap = client.get("/api/v1/job-roles/1/skills")
+        assert r_skills_gap.status_code == 200
+        assert "matched_skills" in r_skills_gap.json()
+        assert "missing_skills" in r_skills_gap.json()
+
+        pdf_bytes = generate_test_pdf("Resume for Python and Docker.")
+        up_res = client.post("/api/v1/resumes", files={"file": ("a_resume.pdf", pdf_bytes, "application/pdf")})
+        assert up_res.status_code == 200
+
+        list_a = client.get("/api/v1/resumes")
+        assert list_a.status_code == 200
+        assert len(list_a.json()["resumes"]) == 1
+    finally:
+        app.dependency_overrides.clear()
+
+    # Student B must NOT see Student A's resume
+    app.dependency_overrides[get_current_user] = mock_student_b
+    try:
+        list_b = client.get("/api/v1/resumes")
+        assert list_b.status_code == 200
+        assert len(list_b.json()["resumes"]) == 0
+    finally:
+        app.dependency_overrides.clear()
+
+

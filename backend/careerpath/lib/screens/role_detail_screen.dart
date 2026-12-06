@@ -27,7 +27,14 @@ class _RoleDetailScreenState extends State<RoleDetailScreen> {
   @override
   void initState() {
     super.initState();
-    _checkIfTargetCareer();
+    final cached = ApiService.cachedSelectedCareer;
+    if (cached != null &&
+        (cached.onetCode == widget.role.onetCode ||
+            (widget.role.roleId != null && cached.roleId == widget.role.roleId))) {
+      _isTargetCareer = true;
+    } else {
+      _checkIfTargetCareer();
+    }
   }
 
   Future<void> _checkIfTargetCareer() async {
@@ -48,7 +55,10 @@ class _RoleDetailScreenState extends State<RoleDetailScreen> {
     if (_isSavingSelection) return;
     setState(() => _isSavingSelection = true);
     try {
-      await ApiService.setSelectedCareer(widget.role.onetCode);
+      await ApiService.setSelectedCareer(
+        widget.role.onetCode,
+        roleSnapshot: widget.role,
+      );
       if (!mounted) return;
       setState(() {
         _isTargetCareer = true;
@@ -77,6 +87,13 @@ class _RoleDetailScreenState extends State<RoleDetailScreen> {
     final uri = Uri.parse(url);
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } else if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Could not open link: $url'),
+          backgroundColor: AppTheme.accentRose,
+        ),
+      );
     }
   }
 
@@ -405,6 +422,11 @@ class _RoleDetailScreenState extends State<RoleDetailScreen> {
           'Year ${widget.userProfile.academicYear} Action Roadmap',
           style: AppTheme.fontHeading(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.textPrimary),
         ),
+        const SizedBox(height: 4),
+        Text(
+          'Combines O*NET skill-gap priorities with academic-year milestone templates.',
+          style: AppTheme.fontBody(fontSize: 12, color: AppTheme.textMuted),
+        ),
         const SizedBox(height: 10),
         ...widget.role.roadmap.asMap().entries.map((entry) {
           final idx = entry.key;
@@ -521,6 +543,13 @@ class _RoleDetailScreenState extends State<RoleDetailScreen> {
                             style: AppTheme.fontBody(
                                 fontSize: 12, color: AppTheme.primaryIndigo, fontWeight: FontWeight.w600),
                           ),
+                        if (c.isSearchLink) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            'External course search link — opens catalog results for ${c.skill}.',
+                            style: AppTheme.fontBody(fontSize: 11, color: AppTheme.textMuted),
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -533,7 +562,7 @@ class _RoleDetailScreenState extends State<RoleDetailScreen> {
                   child: OutlinedButton.icon(
                     onPressed: () => _openUrl(c.searchUrl),
                     icon: const Icon(Icons.open_in_new_rounded, size: 16),
-                    label: const Text('Search & Enroll on Coursera'),
+                    label: Text(c.isSearchLink ? 'Search Courses on Coursera' : 'View Course Resource'),
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 12),
                     ),
@@ -618,6 +647,13 @@ class _RoleDetailScreenState extends State<RoleDetailScreen> {
                             'Source: ${intern.source}',
                             style: AppTheme.fontBody(fontSize: 11, color: AppTheme.textMuted),
                           ),
+                        if (intern.isSearchLink) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            'External job search link — verify current openings on destination portal.',
+                            style: AppTheme.fontBody(fontSize: 11, color: AppTheme.textMuted),
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -630,7 +666,7 @@ class _RoleDetailScreenState extends State<RoleDetailScreen> {
                   child: FilledButton.icon(
                     onPressed: () => _openUrl(intern.applyUrl),
                     icon: const Icon(Icons.launch_rounded, size: 16),
-                    label: const Text('Find Openings on LinkedIn'),
+                    label: Text(intern.isSearchLink ? 'Search Openings on LinkedIn' : 'View Internship'),
                     style: FilledButton.styleFrom(
                       backgroundColor: AppTheme.secondaryTeal,
                       padding: const EdgeInsets.symmetric(vertical: 12),

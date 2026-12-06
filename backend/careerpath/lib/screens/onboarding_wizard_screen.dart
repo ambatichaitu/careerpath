@@ -1,5 +1,6 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../models/models.dart';
 import '../services/api_service.dart';
@@ -21,16 +22,20 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
 
   // Step 1 State: Profile & Year
   late TextEditingController _nameController;
+  late TextEditingController _collegeController;
+  late TextEditingController _branchController;
   late int _selectedYear;
 
   // Step 2 State: Domain Track
   late String _selectedDomain;
 
-  // Step 3 State: Skills
+  // Step 3 State: Skills & Private Resumes
   final Set<String> _selectedSkills = {};
   final TextEditingController _customSkillController = TextEditingController();
   String? _resumeStatusMessage;
   bool _isUploadingResume = false;
+  bool _loadingResumes = false;
+  List<Map<String, dynamic>> _uploadedResumes = [];
 
   final List<String> _domainOptions = [
     'Software',
@@ -56,15 +61,19 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
 
   final List<String> _allStarterSkills = [
     'Python', 'Java', 'C++', 'SQL', 'Git', 'Docker', 'AWS', 'Kubernetes',
-    'React', 'Flutter', 'Node.js', 'Linux', 'Machine Learning', 'Data Analysis',
-    'Power BI', 'AutoCAD', 'SolidWorks', 'MATLAB', 'Cybersecurity', 'HTML/CSS',
-    'TypeScript', 'Spring Boot', 'FastAPI', 'MongoDB', 'PostgreSQL'
+    'React', 'Node.js', 'Linux', 'HTML/CSS', 'TypeScript', 'Spring Boot',
+    'MongoDB', 'PostgreSQL', 'Power BI', 'Scikit-learn', 'TensorFlow',
+    'PyTorch', 'pandas', 'Kali Linux', 'Firewall software',
+    'Splunk Enterprise', 'Terraform', 'Ansible', 'AutoCAD', 'SolidWorks',
+    'MATLAB',
   ];
 
   @override
   void initState() {
     super.initState();
     _nameController = TextEditingController(text: widget.currentUser.name);
+    _collegeController = TextEditingController(text: widget.currentUser.collegeName);
+    _branchController = TextEditingController(text: widget.currentUser.branch);
     _selectedYear = widget.currentUser.academicYear;
     _selectedDomain = widget.currentUser.interestDomain;
     _selectedSkills.addAll(widget.currentUser.skills);
@@ -77,8 +86,78 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
   void dispose() {
     _pageController.dispose();
     _nameController.dispose();
+    _collegeController.dispose();
+    _branchController.dispose();
     _customSkillController.dispose();
     super.dispose();
+  }
+
+  void _addCustomSkill() {
+    final raw = _customSkillController.text.trim();
+    if (raw.isEmpty) return;
+    setState(() {
+      _selectedSkills.add(raw);
+      _customSkillController.clear();
+    });
+  }
+
+  Future<void> _loadUploadedResumes() async {
+    if (_loadingResumes) return;
+    setState(() => _loadingResumes = true);
+    try {
+      final resumes = await ApiService.listResumes();
+      if (!mounted) return;
+      setState(() {
+        _uploadedResumes = resumes;
+        _loadingResumes = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _loadingResumes = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Could not load saved resumes: $e'),
+          backgroundColor: AppTheme.accentRose,
+        ),
+      );
+    }
+  }
+
+  Future<void> _downloadResume(String resumeId) async {
+    try {
+      final url = await ApiService.getResumeDownloadUrl(resumeId);
+      final uri = Uri.parse(url);
+      if (await canLaunchUrl(uri)) {
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
+      }
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Could not open resume link: $e'),
+          backgroundColor: AppTheme.accentRose,
+        ),
+      );
+    }
+  }
+
+  Future<void> _deleteResume(String resumeId, String filename) async {
+    try {
+      await ApiService.deleteResume(resumeId);
+      if (!mounted) return;
+      setState(() {
+        _uploadedResumes.removeWhere((r) => r['id']?.toString() == resumeId);
+        _resumeStatusMessage = 'Deleted "$filename" from private storage.';
+      });
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Could not delete resume: $e'),
+          backgroundColor: AppTheme.accentRose,
+        ),
+      );
+    }
   }
 
   void _nextStep() {
@@ -107,6 +186,8 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
 
     final updatedProfile = widget.currentUser.copyWith(
       name: _nameController.text.trim().isEmpty ? 'Student' : _nameController.text.trim(),
+      collegeName: _collegeController.text.trim(),
+      branch: _branchController.text.trim(),
       academicYear: _selectedYear,
       interestDomain: _selectedDomain,
       skills: _selectedSkills.toList(),
@@ -122,14 +203,15 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
       if (!mounted) return;
       setState(() => _loading = false);
 
-      Navigator.pushReplacement(
-        context,
+      Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(
           builder: (_) => DashboardScreen(
             userProfile: savedProfile,
             roles: roles,
+            selectedCareer: ApiService.cachedSelectedCareer,
           ),
         ),
+        (route) => false,
       );
     } catch (e) {
       if (!mounted) return;
@@ -159,7 +241,9 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
           children: [
             const Icon(Icons.document_scanner_rounded, color: AppTheme.primaryIndigo),
             const SizedBox(width: 10),
-            Text('Quick Resume Skill Scanner', style: AppTheme.fontHeading(fontWeight: FontWeight.w700)),
+            Expanded(
+              child: Text('Quick Resume Skill Scanner', style: AppTheme.fontHeading(fontWeight: FontWeight.w700)),
+            ),
           ],
         ),
         content: Column(
@@ -190,16 +274,27 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
             icon: const Icon(Icons.auto_awesome, size: 16),
             label: const Text('Scan & Extract'),
             onPressed: () {
-              final text = textCtrl.text.toLowerCase();
-              final extracted = _allStarterSkills
-                  .where((s) => text.contains(s.toLowerCase()))
-                  .toList();
+              final text = textCtrl.text;
+              final extracted = <String>[];
+              for (final skill in _allStarterSkills) {
+                final tokens = skill == 'HTML/CSS' ? ['HTML', 'CSS'] : [skill];
+                final matched = tokens.any((token) {
+                  final pattern = RegExp(
+                    '(?<![A-Za-z0-9+#])${RegExp.escape(token)}(?![A-Za-z0-9+#])',
+                    caseSensitive: token.length <= 1 || token == 'Go',
+                  );
+                  return pattern.hasMatch(text);
+                });
+                if (matched) {
+                  extracted.add(skill);
+                }
+              }
 
               Navigator.pop(ctx);
               setState(() {
                 _selectedSkills.addAll(extracted);
                 _resumeStatusMessage = extracted.isNotEmpty
-                    ? 'Found ${extracted.length} skills from resume!'
+                    ? 'Found ${extracted.length} skills from text!'
                     : 'No matching starter skills detected in text.';
               });
             },
@@ -247,6 +342,7 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
       setState(() {
         _isUploadingResume = false;
       });
+      _loadUploadedResumes();
 
       if (extractedSkills.isNotEmpty) {
         _showSkillReviewDialog(extractedSkills, file.name);
@@ -491,6 +587,24 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
             labelText: 'Your Full Name',
             prefixIcon: Icon(Icons.person_outline_rounded),
             hintText: 'e.g. Alex Chen',
+          ),
+        ),
+        const SizedBox(height: 14),
+        TextFormField(
+          controller: _collegeController,
+          decoration: const InputDecoration(
+            labelText: 'College / University (Optional)',
+            prefixIcon: Icon(Icons.school_outlined),
+            hintText: 'e.g. ABC Institute of Technology',
+          ),
+        ),
+        const SizedBox(height: 14),
+        TextFormField(
+          controller: _branchController,
+          decoration: const InputDecoration(
+            labelText: 'Department / Branch (Optional)',
+            prefixIcon: Icon(Icons.account_tree_outlined),
+            hintText: 'e.g. Computer Science & Engineering',
           ),
         ),
         const SizedBox(height: 28),
@@ -762,6 +876,57 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
                   ),
                 ],
               ),
+              const SizedBox(height: 10),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: _loadingResumes ? null : _loadUploadedResumes,
+                  icon: _loadingResumes
+                      ? const SizedBox(
+                          width: 12,
+                          height: 12,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.folder_shared_outlined, size: 16),
+                  label: Text(
+                    _loadingResumes ? 'Loading saved resumes...' : 'Manage Saved Resumes (${_uploadedResumes.length})',
+                    style: AppTheme.fontBody(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.primaryIndigo),
+                  ),
+                ),
+              ),
+              if (_uploadedResumes.isNotEmpty) ...[
+                const Divider(height: 16),
+                ..._uploadedResumes.map((r) {
+                  final id = (r['id'] ?? '').toString();
+                  final fname = (r['filename'] ?? 'resume.pdf').toString();
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.picture_as_pdf_rounded, size: 16, color: AppTheme.accentRose),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            fname,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTheme.fontBody(fontSize: 12, fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: 'Download Resume',
+                          icon: const Icon(Icons.download_rounded, size: 18, color: AppTheme.primaryIndigo),
+                          onPressed: id.isEmpty ? null : () => _downloadResume(id),
+                        ),
+                        IconButton(
+                          tooltip: 'Delete Resume',
+                          icon: const Icon(Icons.delete_outline_rounded, size: 18, color: AppTheme.accentRose),
+                          onPressed: id.isEmpty ? null : () => _deleteResume(id, fname),
+                        ),
+                      ],
+                    ),
+                  );
+                }),
+              ],
             ],
           ),
         ),
@@ -791,6 +956,38 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
 
         const SizedBox(height: 20),
         Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: _customSkillController,
+                textInputAction: TextInputAction.done,
+                onSubmitted: (_) => _addCustomSkill(),
+                decoration: const InputDecoration(
+                  labelText: 'Add Custom Skill (Optional)',
+                  hintText: 'e.g. FastAPI, Flutter, Embedded C',
+                  prefixIcon: Icon(Icons.add_circle_outline_rounded, size: 20),
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            FilledButton(
+              onPressed: _addCustomSkill,
+              style: FilledButton.styleFrom(
+                backgroundColor: AppTheme.primaryIndigo,
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+              ),
+              child: const Text('Add'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Text(
+          'Custom skills are saved to your profile; O*NET readiness scoring weights standardized technical skills.',
+          style: AppTheme.fontBody(fontSize: 11, color: AppTheme.textMuted),
+        ),
+
+        const SizedBox(height: 20),
+        Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
@@ -808,35 +1005,53 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
         Wrap(
           spacing: 8,
           runSpacing: 10,
-          children: _allStarterSkills.map((skill) {
-            final isSelected = _selectedSkills.contains(skill);
-            return FilterChip(
-              label: Text(skill),
-              selected: isSelected,
-              showCheckmark: true,
-              checkmarkColor: Colors.white,
-              selectedColor: AppTheme.primaryIndigo,
-              backgroundColor: AppTheme.surfaceWhite,
-              labelStyle: AppTheme.fontBody(
-                color: isSelected ? Colors.white : AppTheme.textPrimary,
-                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                fontSize: 13,
-              ),
-              side: BorderSide(
-                color: isSelected ? AppTheme.primaryIndigo : AppTheme.borderLight,
-              ),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-              onSelected: (val) {
-                setState(() {
-                  if (val) {
-                    _selectedSkills.add(skill);
-                  } else {
-                    _selectedSkills.remove(skill);
-                  }
-                });
-              },
-            );
-          }).toList(),
+          children: [
+            ..._allStarterSkills.map((skill) {
+              final isSelected = _selectedSkills.contains(skill);
+              return FilterChip(
+                label: Text(skill),
+                selected: isSelected,
+                showCheckmark: true,
+                checkmarkColor: Colors.white,
+                selectedColor: AppTheme.primaryIndigo,
+                backgroundColor: AppTheme.surfaceWhite,
+                labelStyle: AppTheme.fontBody(
+                  color: isSelected ? Colors.white : AppTheme.textPrimary,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                  fontSize: 13,
+                ),
+                side: BorderSide(
+                  color: isSelected ? AppTheme.primaryIndigo : AppTheme.borderLight,
+                ),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                onSelected: (val) {
+                  setState(() {
+                    if (val) {
+                      _selectedSkills.add(skill);
+                    } else {
+                      _selectedSkills.remove(skill);
+                    }
+                  });
+                },
+              );
+            }),
+            ..._selectedSkills
+                .where((skill) => !_allStarterSkills.contains(skill))
+                .map((customSkill) => InputChip(
+                      label: Text(customSkill),
+                      selected: true,
+                      selectedColor: AppTheme.secondaryTeal,
+                      labelStyle: AppTheme.fontBody(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 13,
+                      ),
+                      deleteIconColor: Colors.white,
+                      onDeleted: () {
+                        setState(() => _selectedSkills.remove(customSkill));
+                      },
+                    )),
+          ],
         ),
       ],
     );

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../models/models.dart';
@@ -111,6 +112,8 @@ class _StudentSessionLoader extends StatefulWidget {
 
 class _StudentSessionLoaderState extends State<_StudentSessionLoader> {
   late Future<_SessionPayload> _future;
+  Timer? _coldStartTimer;
+  int _secondsElapsed = 0;
 
   @override
   void initState() {
@@ -119,9 +122,28 @@ class _StudentSessionLoaderState extends State<_StudentSessionLoader> {
   }
 
   void _load() {
+    _startTimer();
     setState(() {
       _future = _fetchSession();
     });
+  }
+
+  void _startTimer() {
+    _coldStartTimer?.cancel();
+    _secondsElapsed = 0;
+    _coldStartTimer = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (mounted) {
+        setState(() {
+          _secondsElapsed = t.tick;
+        });
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _coldStartTimer?.cancel();
+    super.dispose();
   }
 
   Future<_SessionPayload> _fetchSession() async {
@@ -166,28 +188,65 @@ class _StudentSessionLoaderState extends State<_StudentSessionLoader> {
       future: _future,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Scaffold(
+          final isColdStart = _secondsElapsed >= 4;
+          return Scaffold(
             body: Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  CircularProgressIndicator(color: AppTheme.primaryIndigo),
-                  SizedBox(height: 16),
-                  Text(
-                    'Loading CareerPath profile...',
-                    style: TextStyle(
-                      color: AppTheme.textSecondary,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 32.0),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const CircularProgressIndicator(color: AppTheme.primaryIndigo),
+                    const SizedBox(height: 24),
+                    Text(
+                      isColdStart
+                          ? 'Connecting to CareerPath Cloud Server...'
+                          : 'Loading CareerPath profile...',
+                      textAlign: TextAlign.center,
+                      style: AppTheme.fontHeading(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 8),
+                    Text(
+                      isColdStart
+                          ? 'The cloud service is waking up from idle mode (${_secondsElapsed}s). This takes around 20-30 seconds on initial connection.'
+                          : 'Preparing your personalized dashboard...',
+                      textAlign: TextAlign.center,
+                      style: AppTheme.fontBody(color: AppTheme.textSecondary),
+                    ),
+                  ],
+                ),
               ),
             ),
           );
         }
 
+        _coldStartTimer?.cancel();
+
         if (snapshot.hasError) {
+          final err = snapshot.error;
+          String title = 'Cloud Server Connection Notice';
+          String message =
+              'Unable to reach the CareerPath cloud server. If the service was idle, it may still be waking up. Please tap Retry Connection.';
+          if (err is UnauthorizedException) {
+            title = 'Session Expired';
+            message =
+                'Your authentication session has expired or is invalid. Please sign out and sign in again.';
+          } else if (err is ForbiddenException) {
+            title = 'Verification Required';
+            message =
+                'Access requires email verification. Please verify your email before accessing the dashboard.';
+          } else if (err is ApiException && err.statusCode == 503) {
+            title = 'Database Service Unavailable';
+            message =
+                'The API server is online, but the Supabase database is currently unreachable (HTTP 503). Details: ${err.message}';
+          } else if (err is ApiException && err.statusCode != null) {
+            title = 'Backend Request Error (HTTP ${err.statusCode})';
+            message = err.message;
+          }
+
           return Scaffold(
             body: Center(
               child: Padding(
@@ -199,13 +258,13 @@ class _StudentSessionLoaderState extends State<_StudentSessionLoader> {
                         size: 56, color: AppTheme.accentRose),
                     const SizedBox(height: 16),
                     Text(
-                      'Connection Notice',
+                      title,
                       style: AppTheme.fontHeading(
                           fontSize: 20, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Unable to communicate with the backend database. Please ensure the server is active.',
+                      message,
                       textAlign: TextAlign.center,
                       style: AppTheme.fontBody(color: AppTheme.textSecondary),
                     ),

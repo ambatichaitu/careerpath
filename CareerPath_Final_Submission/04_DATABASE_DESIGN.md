@@ -1,7 +1,7 @@
 # CareerPath – Database Design & Schema Specification (Document D)
 
 ## 1. Database Architecture Overview
-The database layer is hosted on Supabase PostgreSQL. It is structured into 12 normalized relational tables, supported by foreign keys, check constraints, unique indexes, and Row-Level Security (RLS) policies.
+The database layer is hosted on Supabase PostgreSQL. It is structured into 13 normalized relational tables (including `student_files` added in Stage 4), supported by foreign keys, check constraints, unique indexes, and Row-Level Security (RLS) policies.
 
 ---
 

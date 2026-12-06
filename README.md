@@ -5,7 +5,7 @@
 [![Firebase](https://img.shields.io/badge/Firebase-Authentication-FFCA28?logo=firebase&logoColor=black)](https://firebase.google.com)
 [![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL%20%26%20Storage-3ECF8E?logo=supabase&logoColor=white)](https://supabase.com)
 [![O*NET Data](https://img.shields.io/badge/Dataset-O*NET%2028.0-blue)](https://www.onetcenter.org/)
-[![Tests](https://img.shields.io/badge/Tests-66%20Passed-brightgreen)](https://github.com)
+[![Tests](https://img.shields.io/badge/Tests-81%20Passed-brightgreen)](https://github.com)
 
 **CareerPath** is an end-to-end intelligent career guidance platform designed for undergraduate students. It bridges the critical transition between academic studies and industry employment by providing objective, data-driven career recommendations, automated skill-gap analysis, interactive career roadmaps, AI advisory chat, and private resume management.
 
@@ -25,13 +25,12 @@ Many university students struggle to identify suitable career paths, assess how 
 
 ## 2. Key Features
 
-- **Multi-Factor Authentication:** Seamless Google Sign-In with pre-verified email claims, alongside traditional Firebase email/password registration.
-- **4-Step Onboarding Wizard:**
-  - Step 1: Basic profile & academic level (Years 1–4).
-  - Step 2: Primary interest domain selection (e.g., Software Engineering, Data Science, Cybersecurity).
-  - Step 3: Interactive skill inventory tagged from 400+ standardized industry competencies.
-  - Step 4: Academic background review and confirmation.
-- **Personalized Recommendation Engine:** Real-time top-5 career matches with algorithmic match percentage scores based on Jaccard skill similarity and RIASEC domain alignment.
+- **Multi-Factor Authentication:** Seamless Google Sign-In with pre-verified email claims, alongside traditional Firebase email/password registration and mandatory email verification.
+- **3-Step Onboarding Wizard:**
+  - Step 1: Full name, optional college/branch details, and academic level (Years 1–4).
+  - Step 2: Primary interest track selection (`Software`, `Data`, `Cloud & DevOps`, `Cybersecurity`, `Mechanical`, `Civil`, `Electronics`, `Enterprising`).
+  - Step 3: Interactive skill inventory tagged from O*NET competencies, custom skill entry, boundary-safe resume text scan, and private PDF resume manager.
+- **Personalized Recommendation Engine:** Real-time ranked career matches with deterministic, bounded weighted skill recall scores and curated O*NET domain filtering (with labeled general catalog fallback when needed).
 - **Skill Gap & Readiness Analysis:**
   - Visual circular progress indicator of student readiness.
   - Breakdown of matched skills (green) and missing required competencies (orange/red).
@@ -56,8 +55,8 @@ flowchart TD
     end
 
     subgraph Backend["FastAPI Backend (Python 3.12)"]
-        API["Core API Routes<br/>(22 Protected Endpoints)"]
-        RecEngine["O*NET Recommendation Engine<br/>(901 Occupations, 408 Skills)"]
+        API["Core API Routes<br/>(29 Active Endpoints, 21 Protected)"]
+        RecEngine["O*NET Recommendation Engine<br/>(901 Occupations, 437 Skills)"]
         StorageSvc["Storage Service<br/>(PyMuPDF Resume Parser)"]
     end
 
@@ -87,7 +86,7 @@ flowchart TD
 | **Database** | Supabase (PostgreSQL 15) | Relational student profiles, skill mappings, career selections |
 | **Cloud Storage** | Supabase Storage | Private object storage, time-limited presigned URLs |
 | **Resume Processing**| PyMuPDF (`fitz`) 1.23+ | Server-side PDF text extraction and security validation |
-| **Dataset Engine** | O\*NET 28.0 Database | 901 occupations, 408 standardized skills, RIASEC interest models |
+| **Dataset Engine** | O\*NET 28.0 Database | 901 occupations, 437 standardized technical skills, RIASEC interest models |
 | **Deployment** | Firebase Hosting & Render / Cloud Run | Scalable cloud delivery, HTTPS enforcement, CORS isolation |
 
 ---
@@ -95,7 +94,7 @@ flowchart TD
 ## 5. Security & Student Data Isolation
 
 - **Zero-Bypass Release Mode:** In production builds (`kReleaseMode == true`), email verification is strictly mandatory. Development testing bypasses are eliminated at compile time via Dart tree-shaking.
-- **Route-Level Token Verification:** All 22 student endpoints enforce `get_current_verified_user`. Unverified accounts are rejected with `HTTP 403 Forbidden`.
+- **Route-Level Token Verification:** Protected student endpoints enforce `get_current_verified_user` (21 routes) and Firebase ID token verification. Unverified accounts are rejected with `HTTP 403 Forbidden` when enforcement is active.
 - **Foreign Key Isolation:** Supabase PostgreSQL records are bound to the student's unique Firebase UID (`firebase_uid`). It is architecturally impossible for a student to view or modify another student's profile.
 - **Private Storage Isolation:** Uploaded resumes are segregated by UID paths (`resumes/{firebase_uid}/{file_id}.pdf`). Access is strictly mediated via backend-generated, time-limited presigned URLs.
 
@@ -175,30 +174,28 @@ cd careerpath/backend/careerpath
 
 The recommendation engine maps student skills and academic interests against 901 occupations indexed from O\*NET:
 
-1. **RIASEC Domain Filtering:** Filters occupations aligned with student interest categories (Realistic, Investigative, Artistic, Social, Enterprising, Conventional).
-2. **Jaccard Skill Similarity:** Computes overlap between student-selected skills and occupational requirements:
-   $$\text{Match \%} = \frac{|S_{\text{student}} \cap S_{\text{role}}|}{|S_{\text{role}}|} \times 100$$
-3. **Weight Adjustments:** Applies academic year weightings to balance aspirational roles against near-term entry requirements.
+1. **Curated Domain & RIASEC Filtering:** Maps student tracks (`Software`, `Data`, `Cloud & DevOps`, `Cybersecurity`, `Mechanical`, `Civil`, `Electronics`) to verified O*NET SOC codes (plus RIASEC category matching and labeled general catalog fallback).
+2. **Weighted Technical Skill Recall:** Assigns `1.5x` weight to in-demand skills and `1.0x` to remaining required technical skills, computing bounded percentage overlap after alias normalization and compound token splitting (`HTML/CSS` -> `HTML`, `CSS`).
+3. **Academic-Year & Gap Guidance:** Combines prioritized skill gaps with year-specific milestone templates and transparently marks Coursera/LinkedIn external search links.
 4. **Skill-Gap Identification:** Classifies competencies into:
    - **Matched Skills:** Present in student profile.
-   - **Missing Core Skills:** Required high-importance competencies needed for mastery.
-   - **Recommended Tech:** Industry software tools relevant to the target occupation.
+   - **Missing Core Skills:** Required technical competencies needed for mastery (ordered with in-demand skills first).
 
 ---
 
 ## 8. Testing & Quality Assurance
 
-The codebase includes an extensive suite of **66 automated tests**:
+The codebase includes an automated verification suite of **81 passing tests** (`59` backend + `22` Flutter):
 
 ```bash
-# Run Flutter Widget & Unit Tests (13 tests)
+# Run Flutter Widget & Unit Tests (22 tests)
 flutter test
 
 # Run Flutter Static Analysis
 flutter analyze
 
-# Run Backend Pytest Suite (53 tests)
-pytest test_backend.py -v
+# Run Backend Pytest Suite (59 tests, isolated mock store via conftest.py)
+python -m pytest test_backend.py -v
 ```
 
 ### Test Coverage Highlights:

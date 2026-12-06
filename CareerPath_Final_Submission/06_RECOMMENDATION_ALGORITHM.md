@@ -16,7 +16,7 @@ Let:
 - $K_S$ be the set of normalized skills possessed by student $S$.
 
 Each skill in $T_R$ is assigned an importance weight $w_i$:
-$$w_i = \begin{cases} 1.25 & \text{if } s_i \in D_R \\ 1.00 & \text{if } s_i \in T_R \setminus D_R \end{cases}$$
+$$w_i = \begin{cases} 1.50 & \text{if } s_i \in D_R \\ 1.00 & \text{if } s_i \in T_R \setminus D_R \end{cases}$$
 
 The total available weighted score for the role is:
 $$W_{\text{total}} = \sum_{s_i \in T_R} w_i$$
@@ -24,15 +24,11 @@ $$W_{\text{total}} = \sum_{s_i \in T_R} w_i$$
 The student's earned weighted score is:
 $$W_{\text{earned}} = \sum_{s_i \in (T_R \cap K_S)} w_i$$
 
-### Raw Skill Match Percentage:
-$$P_{\text{skill}} = \begin{cases} \left( \frac{W_{\text{earned}}}{W_{\text{total}}} \right) \times 100 & \text{if } W_{\text{total}} > 0 \\ 0 & \text{otherwise} \end{cases}$$
+### Domain Filtering:
+Roles are first filtered by the student's selected engineering domain track using `DOMAIN_ROLE_MAP` (verified O*NET SOC codes for Software, Data, Cloud & DevOps, Cybersecurity, Mechanical, Civil, and Electronics) or exact RIASEC interest alignment. If an unrecognized custom domain yields zero matches and no search query was specified, the engine falls back to the full catalog with `is_fallback_match: true`.
 
-### Domain Interest Multiplier:
-If the student specifies an interest domain (e.g., Software, Data, Mechanical) matching role $R$'s primary domain:
-$$M_{\text{domain}} = \begin{cases} 1.10 & \text{if role domain matches student interest} \\ 1.00 & \text{otherwise} \end{cases}$$
-
-### Final Composite Match Score:
-$$\text{Score}(R, S) = \min(100.0, \text{round}(P_{\text{skill}} \times M_{\text{domain}}, 1))$$
+### Final Composite Match Score (Weighted Recall):
+$$\text{Score}(R, S) = \begin{cases} \min\left(100, \text{round}\left(\frac{W_{\text{earned}}}{W_{\text{total}}} \times 100\right)\right) & \text{if } W_{\text{total}} > 0 \\ 0 & \text{otherwise} \end{cases}$$
 
 ---
 

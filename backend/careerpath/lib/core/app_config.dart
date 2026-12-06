@@ -23,7 +23,7 @@ class AppConfig {
   static String _cachedBaseUrl = '';
 
   /// Resolves the appropriate backend base URL synchronously:
-  /// Prioritizes cached probed URL, then build-time override, then default local URL.
+  /// Prioritizes cached probed URL, then build-time override, then production URL for Web.
   static String get backendBaseUrl {
     if (_cachedBaseUrl.isNotEmpty) {
       return _cachedBaseUrl;
@@ -31,13 +31,10 @@ class AppConfig {
     if (_envBackendUrl.isNotEmpty) {
       return _envBackendUrl;
     }
-    if (kReleaseMode && kIsWeb) {
+    if (kIsWeb) {
       return defaultProductionUrl;
     }
-    if (kIsWeb) {
-      return defaultLocalUrl;
-    }
-    // Default to 127.0.0.1:8000, which works seamlessly with ADB reverse on physical phones
+    // Default to 127.0.0.1:8000 for mobile development with ADB reverse port forwarding
     return defaultLocalUrl;
   }
 
@@ -47,7 +44,7 @@ class AppConfig {
   }
 
   /// Dynamically probes available candidate endpoints and caches the responsive URL.
-  /// Guarantees that physical devices (Samsung S24 Ultra) and emulators connect reliably.
+  /// Guarantees that local web, physical devices (Samsung S24 Ultra), and emulators connect reliably.
   static Future<String> resolveBackendBaseUrl() async {
     if (_cachedBaseUrl.isNotEmpty) {
       return _cachedBaseUrl;
@@ -64,14 +61,10 @@ class AppConfig {
       _cachedBaseUrl = defaultProductionUrl;
       return _cachedBaseUrl;
     }
-    if (kIsWeb) {
-      _cachedBaseUrl = defaultLocalUrl;
-      return _cachedBaseUrl;
-    }
 
     // Candidate endpoints to probe in order of priority:
     final candidates = [
-      defaultLocalUrl,     // 127.0.0.1:8000 (ADB reverse on physical phone / desktop)
+      defaultLocalUrl,     // 127.0.0.1:8000 (Local FastAPI / ADB reverse on phone or desktop)
       defaultLanUrl,       // 192.168.1.5:8000 (Local Wi-Fi LAN connection from physical phone)
       defaultEmulatorUrl,  // 10.0.2.2:8000 (Android Emulator virtual loopback fallback)
     ];
@@ -82,12 +75,19 @@ class AppConfig {
         final res = await http.get(uri).timeout(const Duration(milliseconds: 650));
         if (res.statusCode == 200) {
           _cachedBaseUrl = url;
-          debugPrint('[AppConfig] Connected to responsive backend at: $url');
+          debugPrint('[AppConfig] Connected to responsive local backend at: $url');
           return _cachedBaseUrl;
         }
       } catch (_) {
         // Candidate not responsive, try next
       }
+    }
+
+    // If local server is not running on web, seamlessly use the live cloud backend
+    if (kIsWeb) {
+      _cachedBaseUrl = defaultProductionUrl;
+      debugPrint('[AppConfig] Local server inactive; using cloud backend at: $defaultProductionUrl');
+      return _cachedBaseUrl;
     }
 
     // Default fallback to 127.0.0.1:8000 for physical phone with reverse port forwarding

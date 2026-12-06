@@ -113,6 +113,81 @@ class ApiService {
     }
   }
 
+  static DateTime? _lastWarmupTime;
+
+  /// Non-blocking background warmup ping to wake up the Render cloud container early.
+  /// Throttled with a 60-second cooldown to prevent redundant requests across UI rebuilds.
+  static void warmupBackend() {
+    final now = DateTime.now();
+    if (_lastWarmupTime != null && now.difference(_lastWarmupTime!).inSeconds < 60) {
+      return; // Throttled: warmup was already dispatched recently
+    }
+    _lastWarmupTime = now;
+    try {
+      final uri = Uri.parse('$baseUrl/api/v1/database/health');
+      http.get(uri).timeout(const Duration(seconds: 4)).catchError((_) {
+        return http.Response('', 500);
+      });
+    } catch (_) {
+      // Best-effort fire-and-forget
+    }
+  }
+
+  /// Safely executes an HTTP GET with bounded retries and timeout for resilient cold-start handling.
+  static Future<http.Response> _getWithRetry(
+    Uri uri, {
+    Map<String, String>? headers,
+    int maxRetries = 2,
+    Duration timeout = const Duration(seconds: 40),
+  }) async {
+    int attempts = 0;
+    while (true) {
+      attempts++;
+      try {
+        final res = await http.get(uri, headers: headers).timeout(timeout);
+        // If server returns 502 Bad Gateway or 503 during container spin-up, retry briefly
+        if ((res.statusCode == 502 || res.statusCode == 503) && attempts <= maxRetries) {
+          await Future.delayed(Duration(milliseconds: 1500 * attempts));
+          continue;
+        }
+        return res;
+      } catch (e) {
+        if (attempts > maxRetries) {
+          rethrow;
+        }
+        await Future.delayed(Duration(milliseconds: 1500 * attempts));
+      }
+    }
+  }
+
+  /// Safely executes an HTTP POST with bounded retries and timeout for resilient cold-start handling.
+  /// NOTE: Restricted strictly to idempotent read-only calculations (e.g. recommendRoles).
+  static Future<http.Response> _postWithRetry(
+    Uri uri, {
+    Map<String, String>? headers,
+    Object? body,
+    int maxRetries = 2,
+    Duration timeout = const Duration(seconds: 40),
+  }) async {
+    int attempts = 0;
+    while (true) {
+      attempts++;
+      try {
+        final res = await http.post(uri, headers: headers, body: body).timeout(timeout);
+        if ((res.statusCode == 502 || res.statusCode == 503) && attempts <= maxRetries) {
+          await Future.delayed(Duration(milliseconds: 1500 * attempts));
+          continue;
+        }
+        return res;
+      } catch (e) {
+        if (attempts > maxRetries) {
+          rethrow;
+        }
+        await Future.delayed(Duration(milliseconds: 1500 * attempts));
+      }
+    }
+  }
+
   // --------------------------------------------------------------------------
   // Stage 3: Supabase PostgreSQL Profile Endpoints
   // --------------------------------------------------------------------------
@@ -128,9 +203,10 @@ class ApiService {
 
     try {
       final headers = await _authHeaders();
-      final response = await http.get(
+      final response = await _getWithRetry(
         Uri.parse('$baseUrl/api/v1/profile'),
         headers: headers,
+        timeout: const Duration(seconds: 40),
       );
 
       if (response.statusCode == 404) {
@@ -156,9 +232,10 @@ class ApiService {
   static Future<Map<String, dynamic>> getOnboardingStatus() async {
     try {
       final headers = await _authHeaders();
-      final response = await http.get(
+      final response = await _getWithRetry(
         Uri.parse('$baseUrl/api/v1/profile/onboarding-status'),
         headers: headers,
+        timeout: const Duration(seconds: 35),
       );
 
       _checkResponseErrors(response, 'Failed to fetch onboarding status.');
@@ -170,6 +247,7 @@ class ApiService {
   }
 
   /// Upserts the student profile in Supabase PostgreSQL strictly associated with verified UID.
+  /// Note: Non-idempotent/mutation operations use direct HTTP without automatic retries to prevent duplicate writes.
   static Future<UserProfile> saveStudentProfile(UserProfile profile) async {
     try {
       final headers = await _authHeaders();
@@ -186,7 +264,7 @@ class ApiService {
           'student_skills': profile.skills,
           'interests': [profile.interestDomain],
         }),
-      );
+      ).timeout(const Duration(seconds: 35));
 
       _checkResponseErrors(response, 'Failed to save student profile in database.');
       final data = jsonDecode(response.body);
@@ -304,7 +382,7 @@ class ApiService {
       }
 
       final headers = await _authHeaders();
-      final response = await http.post(
+      final response = await _postWithRetry(
         Uri.parse('$baseUrl/recommend-roles'),
         headers: headers,
         body: jsonEncode({
@@ -313,6 +391,7 @@ class ApiService {
           'interest_domain': profile.interestDomain,
           'student_skills': profile.skills,
         }),
+        timeout: const Duration(seconds: 35),
       );
 
       _checkResponseErrors(response, 'Failed to fetch career recommendations.');
@@ -402,8 +481,8 @@ class ApiService {
         http.MultipartFile.fromBytes('file', bytes, filename: filename),
       );
 
-      final streamedResponse = await request.send();
-      final response = await http.Response.fromStream(streamedResponse);
+      final streamedResponse = await request.send().timeout(const Duration(seconds: 40));
+      final response = await http.Response.fromStream(streamedResponse).timeout(const Duration(seconds: 40));
 
       _checkResponseErrors(response, 'Failed to upload and analyze resume.');
       return jsonDecode(response.body) as Map<String, dynamic>;
@@ -417,7 +496,7 @@ class ApiService {
   static Future<List<Map<String, dynamic>>> listResumes() async {
     try {
       final headers = await _authHeaders();
-      final response = await http.get(
+      final response = await _getWithRetry(
         Uri.parse('$baseUrl/api/v1/resumes'),
         headers: headers,
       );
@@ -436,7 +515,7 @@ class ApiService {
   static Future<String> getResumeDownloadUrl(String resumeId) async {
     try {
       final headers = await _authHeaders();
-      final response = await http.get(
+      final response = await _getWithRetry(
         Uri.parse('$baseUrl/api/v1/resumes/$resumeId/download'),
         headers: headers,
       );
@@ -457,7 +536,7 @@ class ApiService {
       final response = await http.delete(
         Uri.parse('$baseUrl/api/v1/resumes/$resumeId'),
         headers: headers,
-      );
+      ).timeout(const Duration(seconds: 40));
 
       _checkResponseErrors(response, 'Failed to delete resume.');
     } catch (e) {
@@ -479,8 +558,8 @@ class ApiService {
         http.MultipartFile.fromBytes('file', bytes, filename: filename),
       );
 
-      final streamedResponse = await request.send();
-      final response = await http.Response.fromStream(streamedResponse);
+      final streamedResponse = await request.send().timeout(const Duration(seconds: 40));
+      final response = await http.Response.fromStream(streamedResponse).timeout(const Duration(seconds: 40));
 
       _checkResponseErrors(response, 'Failed to upload profile picture.');
       _cachedProfileImageUrl = null;
@@ -501,7 +580,7 @@ class ApiService {
 
     try {
       final headers = await _authHeaders();
-      final response = await http.get(
+      final response = await _getWithRetry(
         Uri.parse('$baseUrl/api/v1/profile-image'),
         headers: headers,
       );
@@ -565,7 +644,11 @@ class ApiService {
       }
 
       final uri = Uri.parse('$baseUrl/api/v1/recommendations').replace(queryParameters: queryParams);
-      final response = await http.get(uri, headers: headers);
+      final response = await _getWithRetry(
+        uri,
+        headers: headers,
+        timeout: const Duration(seconds: 35),
+      );
 
       _checkResponseErrors(response, 'Failed to fetch recommendations.');
       final data = jsonDecode(response.body) as Map<String, dynamic>;
@@ -590,7 +673,7 @@ class ApiService {
   }
 
   /// Saves the authenticated student's selected target career role.
-  static Future<Map<String, dynamic>> setSelectedCareer(dynamic roleIdOrOnet) async {
+  static Future<Map<String, dynamic>> setSelectedCareer(dynamic roleIdOrOnet, {JobRole? roleSnapshot}) async {
     try {
       final headers = await _authHeaders();
       final Map<String, dynamic> body = {};
@@ -604,14 +687,19 @@ class ApiService {
         Uri.parse('$baseUrl/api/v1/profile/selected-career'),
         headers: headers,
         body: jsonEncode(body),
-      );
+      ).timeout(const Duration(seconds: 40));
 
       _checkResponseErrors(response, 'Failed to save target career selection.');
       final res = jsonDecode(response.body) as Map<String, dynamic>;
       final currentUid = _authService.currentUser?.uid;
-      if (currentUid != null && res['selected_career'] != null && res['selected_career'] is Map<String, dynamic>) {
-        _cachedSelectedCareer = JobRole.fromJson(res['selected_career'] as Map<String, dynamic>);
-        _cachedSelectedCareerUid = currentUid;
+      if (currentUid != null) {
+        if (roleSnapshot != null) {
+          _cachedSelectedCareer = roleSnapshot;
+          _cachedSelectedCareerUid = currentUid;
+        } else if (res['selected_career'] != null && res['selected_career'] is Map<String, dynamic>) {
+          _cachedSelectedCareer = JobRole.fromJson(res['selected_career'] as Map<String, dynamic>);
+          _cachedSelectedCareerUid = currentUid;
+        }
       }
       return res;
     } catch (e) {
@@ -624,7 +712,7 @@ class ApiService {
   static Future<Map<String, dynamic>?> getSelectedCareer() async {
     try {
       final headers = await _authHeaders();
-      final response = await http.get(
+      final response = await _getWithRetry(
         Uri.parse('$baseUrl/api/v1/profile/selected-career'),
         headers: headers,
       );
@@ -642,7 +730,7 @@ class ApiService {
   static Future<Map<String, dynamic>> getSkillGapAnalysis(String roleId) async {
     try {
       final headers = await _authHeaders();
-      final response = await http.get(
+      final response = await _getWithRetry(
         Uri.parse('$baseUrl/api/v1/job-roles/$roleId/skills'),
         headers: headers,
       );
@@ -659,7 +747,7 @@ class ApiService {
   static Future<Map<String, dynamic>> getRoleResources(String roleId) async {
     try {
       final headers = await _authHeaders();
-      final response = await http.get(
+      final response = await _getWithRetry(
         Uri.parse('$baseUrl/api/v1/job-roles/$roleId/resources'),
         headers: headers,
       );
@@ -676,7 +764,7 @@ class ApiService {
   static Future<List<InternshipItem>> getRoleInternships(String roleId) async {
     try {
       final headers = await _authHeaders();
-      final response = await http.get(
+      final response = await _getWithRetry(
         Uri.parse('$baseUrl/api/v1/job-roles/$roleId/internships'),
         headers: headers,
       );
@@ -695,7 +783,7 @@ class ApiService {
   static Future<List<String>> getRoleInterviewQuestions(String roleId) async {
     try {
       final headers = await _authHeaders();
-      final response = await http.get(
+      final response = await _getWithRetry(
         Uri.parse('$baseUrl/api/v1/job-roles/$roleId/interview-questions'),
         headers: headers,
       );

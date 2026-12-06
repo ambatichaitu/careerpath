@@ -108,7 +108,22 @@
       "Facebook",
       "Google Analytics",
       "Google Docs",
-      "HubSpot software"
+      "HubSpot software",
+      "IBM SPSS Statistics",
+      "Intuit QuickBooks",
+      "Kronos Workforce Timekeeper",
+      "Marketo Marketing Automation",
+      "Microsoft Access",
+      "Microsoft Project",
+      "Microsoft SharePoint",
+      "Microsoft SQL Server",
+      "Microsoft Visio",
+      "Microsoft Visual Basic",
+      "Microsoft Visual Basic for Applications VBA",
+      "Microsoft Windows",
+      "Mozilla Firefox",
+      "Oracle Database",
+      "Oracle PeopleSoft"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -151,7 +166,15 @@
       "Hypertext markup language HTML",
       "JavaScript",
       "Marketo Marketing Automation",
-      "Microsoft Access"
+      "Microsoft Access",
+      "Microsoft Project",
+      "Microsoft SharePoint",
+      "Microsoft SQL Server",
+      "Microsoft Windows",
+      "Salesforce software",
+      "SAP software",
+      "Tableau",
+      "WordPress"
     ],
     "essential_skills": [
       "Active Listening",
@@ -197,7 +220,22 @@
       "Amazon Web Services AWS software",
       "Apache Cassandra",
       "Apache Hadoop",
-      "Apache Hive"
+      "Apache Hive",
+      "Apple macOS",
+      "Asana",
+      "Atlassian Confluence",
+      "C",
+      "Canva",
+      "Cascading style sheets CSS",
+      "Elasticsearch",
+      "Extensible markup language XML",
+      "Facebook",
+      "Figma",
+      "GitHub",
+      "Google Analytics",
+      "Google Docs",
+      "Google Looker Analytics",
+      "HubSpot software"
     ],
     "essential_skills": [
       "Active Listening",
@@ -241,7 +279,22 @@
       "IBM SPSS Statistics",
       "Marketo Marketing Automation",
       "Microsoft Access",
-      "Microsoft Azure software"
+      "Microsoft Azure software",
+      "Microsoft Project",
+      "Microsoft SharePoint",
+      "Microsoft SQL Server",
+      "Microsoft Teams",
+      "Microsoft Visio",
+      "Microsoft Visual Basic",
+      "Microsoft Visual Basic for Applications VBA",
+      "Microsoft Windows",
+      "Oracle Database",
+      "Oracle PeopleSoft",
+      "Oracle Primavera Enterprise Project Portfolio Management",
+      "R",
+      "SAP software",
+      "SAS",
+      "Splunk Enterprise"
     ],
     "essential_skills": [
       "Active Listening",
@@ -285,7 +338,17 @@
       "Google Docs",
       "Google Workspace software",
       "HubSpot software",
-      "Hypertext markup language HTML"
+      "Hypertext markup language HTML",
+      "Marketo Marketing Automation",
+      "Microsoft Access",
+      "Microsoft Project",
+      "Microsoft SharePoint",
+      "Slack",
+      "Teradata Database",
+      "TikTok",
+      "WordPress",
+      "Yardi software",
+      "Zoom"
     ],
     "essential_skills": [
       "Speaking",
@@ -330,7 +393,13 @@
       "Google Docs",
       "HubSpot software",
       "Hypertext markup language HTML",
-      "Marketo Marketing Automation"
+      "Marketo Marketing Automation",
+      "Microsoft Access",
+      "Microsoft Project",
+      "Microsoft SharePoint",
+      "Slack",
+      "Teradata Database",
+      "Yardi software"
     ],
     "essential_skills": [
       "Critical Thinking",
@@ -372,7 +441,10 @@
       "Oracle PeopleSoft",
       "Oracle Primavera Enterprise Project Portfolio Management",
       "R",
-      "SAP software"
+      "SAP software",
+      "SAS",
+      "Teradata Database",
+      "Yardi software"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -414,7 +486,8 @@
       "Oracle PeopleSoft",
       "Oracle Primavera Enterprise Project Portfolio Management",
       "SAP software",
-      "Teradata Database"
+      "Teradata Database",
+      "Yardi software"
     ],
     "essential_skills": [
       "Speaking",
@@ -496,7 +569,22 @@
       "C++",
       "Eclipse IDE",
       "Extensible markup language XML",
-      "Google Analytics"
+      "Google Analytics",
+      "Hypertext markup language HTML",
+      "IBM SPSS Statistics",
+      "JavaScript",
+      "Linux",
+      "Microsoft .NET Framework",
+      "Microsoft Access",
+      "Microsoft Active Server Pages ASP",
+      "Microsoft Excel",
+      "Microsoft Project",
+      "Microsoft SharePoint",
+      "Microsoft SQL Server",
+      "Microsoft SQL Server Reporting Services SSRS",
+      "Microsoft Visio",
+      "Microsoft Visual Basic",
+      "Microsoft Visual Studio"
     ],
     "essential_skills": [
       "Critical Thinking",
@@ -540,7 +628,18 @@
       "Microsoft Visio",
       "Microsoft Visual Basic",
       "Microsoft Visual Basic for Applications VBA",
-      "Microsoft Windows"
+      "Microsoft Windows",
+      "Oracle Database",
+      "Oracle PeopleSoft",
+      "Oracle Primavera Enterprise Project Portfolio Management",
+      "R",
+      "Salesforce software",
+      "SAS",
+      "Structured query language SQL",
+      "Tableau",
+      "Teradata Database",
+      "Workday software",
+      "Yardi software"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -1070,7 +1169,8 @@
       "Microsoft Visio",
       "Oracle Primavera Enterprise Project Portfolio Management",
       "SAP software",
-      "Trimble SketchUp Pro"
+      "Trimble SketchUp Pro",
+      "Yardi software"
     ],
     "essential_skills": [
       "Active Listening",
@@ -1221,7 +1321,22 @@
       "Apache Maven",
       "Apple macOS",
       "Atlassian Confluence",
-      "Atlassian JIRA"
+      "Atlassian JIRA",
+      "Autodesk AutoCAD Civil 3D",
+      "Autodesk Revit",
+      "Bash",
+      "Bentley MicroStation",
+      "C",
+      "C#",
+      "C++",
+      "Chef",
+      "Dassault Systemes SolidWorks",
+      "Django",
+      "Docker",
+      "Elasticsearch",
+      "ESRI ArcGIS software",
+      "Extensible markup language XML",
+      "Git"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -1363,7 +1478,19 @@
       "Marketo Marketing Automation",
       "Microsoft Access",
       "Microsoft Project",
-      "Microsoft SharePoint"
+      "Microsoft SharePoint",
+      "Microsoft Teams",
+      "Microsoft Visio",
+      "Microsoft Visual Basic",
+      "Microsoft Visual Basic for Applications VBA",
+      "Microsoft Windows",
+      "Oracle Database",
+      "Oracle PeopleSoft",
+      "Oracle Primavera Enterprise Project Portfolio Management",
+      "Salesforce software",
+      "SAP software",
+      "SAS",
+      "Slack"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -1439,7 +1566,22 @@
       "Henry Schein Dentrix",
       "IBM SPSS Statistics",
       "Intuit QuickBooks",
-      "Marketo Marketing Automation"
+      "Marketo Marketing Automation",
+      "MEDITECH software",
+      "Microsoft Access",
+      "Microsoft Project",
+      "Microsoft SharePoint",
+      "Microsoft SQL Server",
+      "Microsoft SQL Server Integration Services SSIS",
+      "Microsoft SQL Server Reporting Services SSRS",
+      "Microsoft Teams",
+      "Microsoft Visio",
+      "Microsoft Visual Basic",
+      "Microsoft Windows",
+      "Oracle PeopleSoft",
+      "Oracle Primavera Enterprise Project Portfolio Management",
+      "R",
+      "Salesforce software"
     ],
     "essential_skills": [
       "Speaking",
@@ -2511,7 +2653,22 @@
       "ESRI ArcGIS software",
       "Extensible markup language XML",
       "Facebook",
-      "GitHub"
+      "GitHub",
+      "Google Analytics",
+      "Google Docs",
+      "Hypertext markup language HTML",
+      "IBM SPSS Statistics",
+      "Intuit QuickBooks",
+      "Kronos Workforce Timekeeper",
+      "Marketo Marketing Automation",
+      "MEDITECH software",
+      "Microsoft Access",
+      "Microsoft Project",
+      "Microsoft SharePoint",
+      "Microsoft SQL Server",
+      "Microsoft SQL Server Reporting Services SSRS",
+      "Microsoft Visio",
+      "Microsoft Visual Basic"
     ],
     "essential_skills": [
       "Speaking",
@@ -2658,7 +2815,11 @@
       "Microsoft Visual Basic for Applications VBA",
       "Oracle Database",
       "Oracle Java",
-      "Oracle Primavera Enterprise Project Portfolio Management"
+      "Oracle Primavera Enterprise Project Portfolio Management",
+      "Python",
+      "SAS",
+      "Structured query language SQL",
+      "Tableau"
     ],
     "essential_skills": [
       "Writing",
@@ -2707,7 +2868,11 @@
       "Microsoft SQL Server",
       "Microsoft Visio",
       "Microsoft Visual Basic",
-      "Microsoft Visual Basic for Applications VBA"
+      "Microsoft Visual Basic for Applications VBA",
+      "Microsoft Windows",
+      "Oracle PeopleSoft",
+      "Oracle Primavera Enterprise Project Portfolio Management",
+      "The MathWorks MATLAB"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -2751,7 +2916,22 @@
       "Cisco Webex",
       "Git",
       "GitHub",
-      "Google Docs"
+      "Google Docs",
+      "Google Workspace software",
+      "IBM SPSS Statistics",
+      "Intuit QuickBooks",
+      "Linux",
+      "Marketo Marketing Automation",
+      "Microsoft Access",
+      "Microsoft Azure software",
+      "Microsoft SharePoint",
+      "Microsoft Teams",
+      "Microsoft Visio",
+      "Microsoft Visual Basic",
+      "Microsoft Visual Basic for Applications VBA",
+      "Microsoft Windows",
+      "Oracle Database",
+      "Oracle PeopleSoft"
     ],
     "essential_skills": [
       "Active Listening",
@@ -2784,7 +2964,8 @@
       "Microsoft Visio",
       "Python",
       "Salesforce software",
-      "Structured query language SQL"
+      "Structured query language SQL",
+      "Tableau"
     ],
     "technical_skills": [
       "Atlassian JIRA",
@@ -2801,7 +2982,22 @@
       "AJAX",
       "Alteryx software",
       "Amazon Elastic Compute Cloud EC2",
-      "Amazon Redshift"
+      "Amazon Redshift",
+      "Amazon Web Services AWS software",
+      "Ansible software",
+      "Apache Cassandra",
+      "Apache Hadoop",
+      "Apache Hive",
+      "Apache Kafka",
+      "Apache Maven",
+      "Apache Spark",
+      "Apache Subversion SVN",
+      "Apache Tomcat",
+      "Apple macOS",
+      "Atlassian Confluence",
+      "Bash",
+      "C",
+      "C#"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -2962,7 +3158,16 @@
       "Hypertext markup language HTML",
       "IBM SPSS Statistics",
       "JavaScript",
-      "Microsoft Access"
+      "Microsoft Access",
+      "Microsoft Project",
+      "Microsoft SharePoint",
+      "Microsoft Visio",
+      "MySQL",
+      "Oracle PeopleSoft",
+      "Oracle PL/SQL",
+      "PHP",
+      "SAP software",
+      "Zoom"
     ],
     "essential_skills": [
       "Speaking",
@@ -3010,7 +3215,22 @@
       "Amazon Redshift",
       "Apache Hadoop",
       "Apache Hive",
-      "Apple macOS"
+      "Apple macOS",
+      "Asana",
+      "Cascading style sheets CSS",
+      "ESRI ArcGIS software",
+      "Facebook",
+      "Google Docs",
+      "Google Looker Analytics",
+      "HubSpot software",
+      "Hypertext markup language HTML",
+      "IBM SPSS Statistics",
+      "JavaScript",
+      "Marketo Marketing Automation",
+      "Microsoft Access",
+      "Microsoft Project",
+      "Microsoft SharePoint",
+      "Microsoft SQL Server"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -3043,7 +3263,17 @@
       "Content management systems CMS",
       "Google",
       "Google Ads",
-      "Google Analytics"
+      "Google Analytics",
+      "Google Looker Analytics",
+      "Google Tag Manager",
+      "Hypertext markup language HTML",
+      "JavaScript",
+      "Microsoft Excel",
+      "Moz search engine optimization SEO software",
+      "Python",
+      "Screaming Frog SEO Spider",
+      "Semrush",
+      "WordPress"
     ],
     "technical_skills": [
       "Adobe Analytics",
@@ -3060,7 +3290,22 @@
       "JavaScript",
       "Microsoft Excel",
       "Moz search engine optimization SEO software",
-      "Python"
+      "Python",
+      "Screaming Frog SEO Spider",
+      "Semrush",
+      "WordPress",
+      "Adobe Photoshop",
+      "AJAX",
+      "Elasticsearch",
+      "Facebook",
+      "HubSpot software",
+      "Marketo Marketing Automation",
+      "Microsoft Access",
+      "Microsoft ASP.NET",
+      "Microsoft Project",
+      "Microsoft SQL Server",
+      "Microsoft Visio",
+      "MySQL"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -3149,7 +3394,14 @@
       "Bentley MicroStation",
       "Extensible markup language XML",
       "Google Analytics",
-      "JavaScript"
+      "JavaScript",
+      "Microsoft Access",
+      "Microsoft Project",
+      "Microsoft SharePoint",
+      "Microsoft Visio",
+      "Oracle Database",
+      "SAP software",
+      "Structured query language SQL"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -3194,7 +3446,18 @@
       "JavaScript",
       "jQuery",
       "Linux",
-      "Microsoft .NET Framework"
+      "Microsoft .NET Framework",
+      "Microsoft Access",
+      "Microsoft Project",
+      "Microsoft SQL Server",
+      "Microsoft Visio",
+      "Microsoft Visual Studio",
+      "Microsoft Windows",
+      "MySQL",
+      "Oracle Java",
+      "PHP",
+      "Structured query language SQL",
+      "WordPress"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -3241,7 +3504,12 @@
       "Microsoft SharePoint",
       "Microsoft Visio",
       "Microsoft Windows",
-      "Oracle Java"
+      "Oracle Java",
+      "SAP software",
+      "ServiceNow",
+      "Splunk Enterprise",
+      "Structured query language SQL",
+      "UNIX"
     ],
     "essential_skills": [
       "Active Listening",
@@ -3286,7 +3554,22 @@
       "Microsoft Access",
       "Microsoft Project",
       "Microsoft SharePoint",
-      "Microsoft SQL Server"
+      "Microsoft SQL Server",
+      "Microsoft Visio",
+      "Microsoft Visual Basic",
+      "Microsoft Visual Basic for Applications VBA",
+      "Microsoft Windows",
+      "Oracle Database",
+      "Oracle PeopleSoft",
+      "Oracle Primavera Enterprise Project Portfolio Management",
+      "R",
+      "Salesforce software",
+      "SAP Concur",
+      "SAS",
+      "Structured query language SQL",
+      "Swift",
+      "Tableau",
+      "Teradata Database"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -3687,7 +3970,8 @@
       "R",
       "SAS",
       "Structured query language SQL",
-      "Tableau"
+      "Tableau",
+      "The MathWorks MATLAB"
     ],
     "technical_skills": [
       "C++",
@@ -3704,7 +3988,17 @@
       "C#",
       "IBM SPSS Statistics",
       "JavaScript",
-      "Linux"
+      "Linux",
+      "Microsoft Access",
+      "Microsoft Azure software",
+      "Microsoft Power BI",
+      "Microsoft SQL Server",
+      "Microsoft Visio",
+      "Microsoft Visual Basic",
+      "Microsoft Visual Studio",
+      "Oracle Java",
+      "Perl",
+      "UNIX"
     ],
     "essential_skills": [
       "Mathematics",
@@ -3794,7 +4088,22 @@
       "AJAX",
       "Amazon DynamoDB",
       "Amazon Elastic Compute Cloud EC2",
-      "Amazon Redshift"
+      "Amazon Redshift",
+      "Amazon Web Services AWS CloudFormation",
+      "Amazon Web Services AWS software",
+      "Ansible software",
+      "Apache Cassandra",
+      "Apache Hadoop",
+      "Apache Hive",
+      "Apache Kafka",
+      "Apache Maven",
+      "Apache Spark",
+      "Apache Subversion SVN",
+      "Apache Tomcat",
+      "Apple macOS",
+      "Atlassian Confluence",
+      "Bash",
+      "C"
     ],
     "essential_skills": [
       "Speaking",
@@ -3842,7 +4151,14 @@
       "IBM SPSS Statistics",
       "JavaScript",
       "MEDITECH software",
-      "Microsoft Access"
+      "Microsoft Access",
+      "Microsoft Project",
+      "Microsoft SharePoint",
+      "Microsoft SQL Server Reporting Services SSRS",
+      "Microsoft Visio",
+      "Perl",
+      "Salesforce software",
+      "UNIX"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -3875,7 +4191,11 @@
       "Microsoft Azure software",
       "Microsoft Excel",
       "Microsoft PowerShell",
-      "MITRE ATT&CK software"
+      "MITRE ATT&CK software",
+      "Python",
+      "Splunk Enterprise",
+      "Tenable Nessus",
+      "UNIX"
     ],
     "technical_skills": [
       "Amazon Web Services AWS software",
@@ -3892,7 +4212,22 @@
       "UNIX",
       "AJAX",
       "Amazon DynamoDB",
-      "Amazon Elastic Compute Cloud EC2"
+      "Amazon Elastic Compute Cloud EC2",
+      "Amazon Redshift",
+      "Amazon Web Services AWS CloudFormation",
+      "Ansible software",
+      "Apache Cassandra",
+      "Apache Hadoop",
+      "Apache Hive",
+      "Apache Kafka",
+      "Apache Maven",
+      "Apache Spark",
+      "Apache Subversion SVN",
+      "Apache Tomcat",
+      "Apple macOS",
+      "Atlassian Confluence",
+      "Atlassian JIRA",
+      "Bash"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -3924,7 +4259,24 @@
       "Apache Kafka",
       "Apache Spark",
       "Bash",
-      "C"
+      "C",
+      "C++",
+      "Docker",
+      "Git",
+      "GitHub",
+      "Go",
+      "Grafana Labs Grafana Cloud",
+      "Hugging Face",
+      "IBM Terraform",
+      "JavaScript",
+      "Jenkins CI",
+      "Kubernetes",
+      "LangChain",
+      "Linux",
+      "Microsoft Azure software",
+      "Oracle Java",
+      "pandas",
+      "Prometheus"
     ],
     "technical_skills": [
       "Amazon Web Services AWS SageMaker",
@@ -3941,7 +4293,22 @@
       "GitHub",
       "Go",
       "Grafana Labs Grafana Cloud",
-      "Hugging Face"
+      "Hugging Face",
+      "IBM Terraform",
+      "JavaScript",
+      "Jenkins CI",
+      "Kubernetes",
+      "LangChain",
+      "Linux",
+      "Microsoft Azure software",
+      "Oracle Java",
+      "pandas",
+      "Prometheus",
+      "Python",
+      "PyTorch",
+      "R",
+      "Scala",
+      "Scikit-learn"
     ],
     "essential_skills": [
       "Critical Thinking",
@@ -3990,7 +4357,22 @@
       "Border Gateway Protocol BGP",
       "Microsoft Access",
       "Microsoft Azure software",
-      "Microsoft PowerShell"
+      "Microsoft PowerShell",
+      "Microsoft Project",
+      "Microsoft SharePoint",
+      "Microsoft SQL Server",
+      "Microsoft Visual Basic",
+      "MySQL",
+      "Oracle Java",
+      "Perl",
+      "Python",
+      "Red Hat Enterprise Linux",
+      "Ruby",
+      "Shell script",
+      "Splunk Enterprise",
+      "Structured query language SQL",
+      "Teradata Database",
+      "UNIX"
     ],
     "essential_skills": [
       "Critical Thinking",
@@ -4019,7 +4401,9 @@
       "Microsoft Active Directory",
       "Microsoft Azure software",
       "Microsoft Excel",
-      "Microsoft Windows"
+      "Microsoft Windows",
+      "ServiceNow",
+      "Structured query language SQL"
     ],
     "technical_skills": [
       "Apple iOS",
@@ -4036,7 +4420,22 @@
       "Adobe Creative Cloud software",
       "Adobe Illustrator",
       "Adobe InDesign",
-      "Adobe Photoshop"
+      "Adobe Photoshop",
+      "AJAX",
+      "Amazon Redshift",
+      "Amazon Web Services AWS software",
+      "Ansible software",
+      "Apache Cassandra",
+      "Apache Hadoop",
+      "Apache Hive",
+      "Apache Kafka",
+      "Apache Maven",
+      "Apache Subversion SVN",
+      "Apache Tomcat",
+      "Atlassian Confluence",
+      "Atlassian JIRA",
+      "Autodesk AutoCAD",
+      "Autodesk Revit"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -4068,7 +4467,11 @@
       "IBM Terraform",
       "Linux",
       "Microsoft Azure software",
-      "Microsoft Excel"
+      "Microsoft Excel",
+      "Microsoft PowerShell",
+      "Oracle Java",
+      "Python",
+      "Structured query language SQL"
     ],
     "technical_skills": [
       "Amazon Web Services AWS software",
@@ -4085,7 +4488,22 @@
       "Structured query language SQL",
       "Adobe After Effects",
       "AJAX",
-      "Amazon DynamoDB"
+      "Amazon DynamoDB",
+      "Amazon Elastic Compute Cloud EC2",
+      "Amazon Redshift",
+      "Amazon Web Services AWS CloudFormation",
+      "Apache Cassandra",
+      "Apache Hadoop",
+      "Apache Hive",
+      "Apache Kafka",
+      "Apache Maven",
+      "Apache Spark",
+      "Apache Subversion SVN",
+      "Apache Tomcat",
+      "Apple macOS",
+      "Atlassian Confluence",
+      "Atlassian JIRA",
+      "Autodesk AutoCAD"
     ],
     "essential_skills": [
       "Critical Thinking",
@@ -4133,7 +4551,13 @@
       "Microsoft SQL Server",
       "Microsoft Teams",
       "Microsoft Windows",
-      "Microsoft Windows Server"
+      "Microsoft Windows Server",
+      "Oracle Java",
+      "Perl",
+      "Python",
+      "Shell script",
+      "Structured query language SQL",
+      "UNIX"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -4163,7 +4587,24 @@
       "Apache Kafka",
       "Apache Spark",
       "Atlassian JIRA",
-      "Git"
+      "Git",
+      "GitHub",
+      "IBM Terraform",
+      "Informatica software",
+      "Kubernetes",
+      "Linux",
+      "Microsoft Access",
+      "Microsoft Azure Data Factory",
+      "Microsoft Azure software",
+      "Microsoft Power BI",
+      "Microsoft PowerShell",
+      "Microsoft SQL Server",
+      "Microsoft SQL Server Integration Services SSIS",
+      "MongoDB",
+      "MySQL",
+      "NoSQL",
+      "Oracle Database",
+      "Oracle Java"
     ],
     "technical_skills": [
       "Amazon Redshift",
@@ -4180,7 +4621,22 @@
       "Kubernetes",
       "Linux",
       "Microsoft Access",
-      "Microsoft Azure Data Factory"
+      "Microsoft Azure Data Factory",
+      "Microsoft Azure software",
+      "Microsoft Power BI",
+      "Microsoft PowerShell",
+      "Microsoft SQL Server",
+      "Microsoft SQL Server Integration Services SSIS",
+      "MongoDB",
+      "MySQL",
+      "NoSQL",
+      "Oracle Database",
+      "Oracle Java",
+      "Oracle PL/SQL",
+      "PostgreSQL",
+      "PySpark",
+      "Python",
+      "Relational database management system software"
     ],
     "essential_skills": [
       "Critical Thinking",
@@ -4211,7 +4667,10 @@
       "Microsoft Excel",
       "Microsoft Power BI",
       "Oracle Java",
-      "Python"
+      "Python",
+      "Snowflake",
+      "Structured query language SQL",
+      "Tableau"
     ],
     "technical_skills": [
       "Amazon Web Services AWS software",
@@ -4228,7 +4687,22 @@
       "Adobe Acrobat",
       "AJAX",
       "Amazon DynamoDB",
-      "Amazon Elastic Compute Cloud EC2"
+      "Amazon Elastic Compute Cloud EC2",
+      "Amazon Redshift",
+      "Amazon Web Services AWS CloudFormation",
+      "Ansible software",
+      "Apache Airflow",
+      "Apache Cassandra",
+      "Apache Hadoop",
+      "Apache Hive",
+      "Apache Maven",
+      "Apache Subversion SVN",
+      "Apache Tomcat",
+      "Apple macOS",
+      "Atlassian Confluence",
+      "Atlassian JIRA",
+      "Autodesk Revit",
+      "Bash"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -4275,7 +4749,22 @@
       "Apache Cassandra",
       "Apache Hadoop",
       "Apache Hive",
-      "Apache Kafka"
+      "Apache Kafka",
+      "Apache Spark",
+      "Apache Subversion SVN",
+      "Apple macOS",
+      "Atlassian JIRA",
+      "Bash",
+      "C",
+      "C#",
+      "C++",
+      "Eclipse IDE",
+      "ESRI ArcGIS software",
+      "Extensible markup language XML",
+      "IBM SPSS Statistics",
+      "Informatica software",
+      "Linux",
+      "Microsoft .NET Framework"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -4305,7 +4794,15 @@
       "Linux",
       "Microsoft Active Directory",
       "Microsoft Azure software",
-      "Microsoft Excel"
+      "Microsoft Excel",
+      "Microsoft PowerShell",
+      "Microsoft SharePoint",
+      "Microsoft Windows Server",
+      "Python",
+      "Red Hat Enterprise Linux",
+      "ServiceNow",
+      "Structured query language SQL",
+      "UNIX"
     ],
     "technical_skills": [
       "Amazon Web Services AWS software",
@@ -4322,7 +4819,22 @@
       "Python",
       "Red Hat Enterprise Linux",
       "ServiceNow",
-      "Structured query language SQL"
+      "Structured query language SQL",
+      "UNIX",
+      "Adobe Acrobat",
+      "AJAX",
+      "Amazon DynamoDB",
+      "Amazon Elastic Compute Cloud EC2",
+      "Amazon Redshift",
+      "Amazon Web Services AWS CloudFormation",
+      "Apache Cassandra",
+      "Apache Hadoop",
+      "Apache Hive",
+      "Apache Kafka",
+      "Apache Maven",
+      "Apache Spark",
+      "Apache Subversion SVN",
+      "Apache Tomcat"
     ],
     "essential_skills": [
       "Active Listening",
@@ -4353,7 +4865,16 @@
       "Git",
       "Hypertext markup language HTML",
       "JavaScript",
-      "Linux"
+      "Linux",
+      "Microsoft Azure software",
+      "Microsoft Excel",
+      "Microsoft SQL Server",
+      "Microsoft Visual Studio",
+      "Oracle Java",
+      "Python",
+      "R",
+      "SAS",
+      "Structured query language SQL"
     ],
     "technical_skills": [
       "C#",
@@ -4370,7 +4891,22 @@
       "Microsoft Visual Studio",
       "Oracle Java",
       "Python",
-      "R"
+      "R",
+      "SAS",
+      "Structured query language SQL",
+      "Adobe Acrobat",
+      "Adobe Illustrator",
+      "Adobe Photoshop",
+      "AJAX",
+      "Amazon DynamoDB",
+      "Amazon Elastic Compute Cloud EC2",
+      "Amazon Redshift",
+      "Amazon Web Services AWS CloudFormation",
+      "Amazon Web Services AWS software",
+      "Ansible software",
+      "Apache Cassandra",
+      "Apache Hadoop",
+      "Apache Hive"
     ],
     "essential_skills": [
       "Active Listening",
@@ -4399,7 +4935,24 @@
       "C#",
       "C++",
       "Cascading style sheets CSS",
-      "Docker"
+      "Docker",
+      "Git",
+      "GitHub",
+      "Go",
+      "Google Angular",
+      "Hypertext markup language HTML",
+      "IBM Terraform",
+      "JavaScript",
+      "Jenkins CI",
+      "Kubernetes",
+      "Linux",
+      "Microsoft Azure software",
+      "Node.js",
+      "NoSQL",
+      "Oracle Java",
+      "PostgreSQL",
+      "Python",
+      "React"
     ],
     "technical_skills": [
       "Amazon Web Services AWS software",
@@ -4416,7 +4969,22 @@
       "Google Angular",
       "Hypertext markup language HTML",
       "IBM Terraform",
-      "JavaScript"
+      "JavaScript",
+      "Jenkins CI",
+      "Kubernetes",
+      "Linux",
+      "Microsoft Azure software",
+      "Node.js",
+      "NoSQL",
+      "Oracle Java",
+      "PostgreSQL",
+      "Python",
+      "React",
+      "RESTful API",
+      "Spring Boot",
+      "Spring Framework",
+      "Structured query language SQL",
+      "TypeScript"
     ],
     "essential_skills": [
       "Critical Thinking",
@@ -4446,7 +5014,22 @@
       "C#",
       "C++",
       "Git",
-      "GitHub"
+      "GitHub",
+      "JavaScript",
+      "Jenkins CI",
+      "Linux",
+      "Microsoft Azure DevOps Services",
+      "Microsoft Azure software",
+      "Microsoft Excel",
+      "Microsoft Playwright",
+      "Oracle Java",
+      "Postman",
+      "Python",
+      "REST Assured",
+      "RESTful API",
+      "Selenium",
+      "Structured query language SQL",
+      "TestNG"
     ],
     "technical_skills": [
       "Amazon Web Services AWS software",
@@ -4463,7 +5046,22 @@
       "Microsoft Azure DevOps Services",
       "Microsoft Azure software",
       "Microsoft Excel",
-      "Microsoft Playwright"
+      "Microsoft Playwright",
+      "Oracle Java",
+      "Postman",
+      "Python",
+      "REST Assured",
+      "RESTful API",
+      "Selenium",
+      "Structured query language SQL",
+      "TestNG",
+      "Adobe Acrobat",
+      "Adobe After Effects",
+      "Adobe Creative Cloud software",
+      "Adobe Illustrator",
+      "Adobe InDesign",
+      "Adobe Photoshop",
+      "AJAX"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -4496,7 +5094,24 @@
       "Cascading style sheets CSS",
       "Docker",
       "Git",
-      "GitHub"
+      "GitHub",
+      "Go",
+      "Google Angular",
+      "GraphQL",
+      "Hypertext markup language HTML",
+      "JavaScript",
+      "JavaScript framework software",
+      "JavaScript Object Notation JSON",
+      "Jenkins CI",
+      "jQuery",
+      "Kubernetes",
+      "Linux",
+      "Microsoft Azure software",
+      "MongoDB",
+      "MySQL",
+      "Node.js",
+      "NoSQL",
+      "Oracle Java"
     ],
     "technical_skills": [
       "Amazon Web Services AWS software",
@@ -4513,7 +5128,22 @@
       "Hypertext markup language HTML",
       "JavaScript",
       "JavaScript framework software",
-      "JavaScript Object Notation JSON"
+      "JavaScript Object Notation JSON",
+      "Jenkins CI",
+      "jQuery",
+      "Kubernetes",
+      "Linux",
+      "Microsoft Azure software",
+      "MongoDB",
+      "MySQL",
+      "Node.js",
+      "NoSQL",
+      "Oracle Java",
+      "PHP",
+      "PostgreSQL",
+      "Python",
+      "React",
+      "RESTful API"
     ],
     "essential_skills": [
       "Critical Thinking",
@@ -4544,7 +5174,11 @@
       "Atlassian JIRA",
       "Cascading style sheets CSS",
       "Figma",
-      "Google Angular"
+      "Google Angular",
+      "Hypertext markup language HTML",
+      "JavaScript",
+      "React",
+      "TypeScript"
     ],
     "technical_skills": [
       "Adobe Creative Cloud software",
@@ -4561,7 +5195,22 @@
       "TypeScript",
       "Adobe Acrobat",
       "Adobe After Effects",
-      "Adobe InDesign"
+      "Adobe InDesign",
+      "AJAX",
+      "Amazon DynamoDB",
+      "Amazon Elastic Compute Cloud EC2",
+      "Amazon Redshift",
+      "Amazon Web Services AWS CloudFormation",
+      "Amazon Web Services AWS software",
+      "Ansible software",
+      "Apache Cassandra",
+      "Apache Hadoop",
+      "Apache Hive",
+      "Apache Kafka",
+      "Apache Maven",
+      "Apache Spark",
+      "Apache Subversion SVN",
+      "Apache Tomcat"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -4606,7 +5255,21 @@
       "C",
       "Extensible markup language XML",
       "Git",
-      "Hypertext markup language HTML"
+      "Hypertext markup language HTML",
+      "JavaScript",
+      "Linux",
+      "Microsoft Excel",
+      "Microsoft Project",
+      "Microsoft SQL Server",
+      "Microsoft Visio",
+      "Microsoft Visual Studio",
+      "Microsoft Windows",
+      "MySQL",
+      "Oracle Java",
+      "Perl",
+      "PHP",
+      "Structured query language SQL",
+      "TypeScript"
     ],
     "essential_skills": [
       "Active Listening",
@@ -4637,7 +5300,20 @@
       "Google Analytics",
       "Hypertext markup language HTML",
       "JavaScript",
-      "Microsoft Access"
+      "Microsoft Access",
+      "Microsoft Active Directory",
+      "Microsoft Internet Information Services (IIS)",
+      "Microsoft Internet Information Services (IIS) Manager",
+      "Microsoft SharePoint",
+      "Microsoft SQL Server",
+      "Oracle Java",
+      "PHP",
+      "Software development tools",
+      "Structured query language SQL",
+      "Web application framework software",
+      "Web application software",
+      "Web server software",
+      "WordPress"
     ],
     "technical_skills": [
       "Adobe Photoshop",
@@ -4654,7 +5330,22 @@
       "Microsoft SharePoint",
       "Microsoft SQL Server",
       "Oracle Java",
-      "PHP"
+      "PHP",
+      "Software development tools",
+      "Structured query language SQL",
+      "Web application framework software",
+      "Web application software",
+      "Web server software",
+      "WordPress",
+      "Adobe Acrobat",
+      "Adobe Creative Cloud software",
+      "Adobe Illustrator",
+      "Adobe InDesign",
+      "AJAX",
+      "Amazon Web Services AWS software",
+      "Apache Tomcat",
+      "Apple Safari",
+      "Extensible markup language XML"
     ],
     "essential_skills": [
       "Critical Thinking",
@@ -4684,7 +5375,14 @@
       "ESRI ArcGIS Survey 123",
       "Geographic information system GIS software",
       "Geographic information system GIS systems",
-      "JavaScript"
+      "JavaScript",
+      "Microsoft Access",
+      "Microsoft Azure software",
+      "Microsoft Excel",
+      "Python",
+      "QGIS",
+      "RockWare ArcMap",
+      "Structured query language SQL"
     ],
     "technical_skills": [
       "Amazon Web Services AWS software",
@@ -4701,7 +5399,22 @@
       "Python",
       "QGIS",
       "RockWare ArcMap",
-      "Structured query language SQL"
+      "Structured query language SQL",
+      "Adobe Acrobat",
+      "Adobe After Effects",
+      "Adobe Creative Cloud software",
+      "Adobe Illustrator",
+      "Adobe Photoshop",
+      "Apple iOS",
+      "Atlassian JIRA",
+      "Bentley MicroStation",
+      "Bootstrap",
+      "C",
+      "C#",
+      "C++",
+      "Cascading style sheets CSS",
+      "Docker",
+      "Extensible markup language XML"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -4742,7 +5455,18 @@
       "IBM DB2",
       "IBM WebSphere MQ",
       "Linux",
-      "Microsoft .NET Framework"
+      "Microsoft .NET Framework",
+      "Microsoft Access",
+      "Microsoft Project",
+      "Microsoft SQL Server",
+      "Microsoft Visio",
+      "Microsoft Visual Basic",
+      "Microsoft Windows",
+      "Oracle Java",
+      "Oracle SQL Developer",
+      "Perl",
+      "Teradata Database",
+      "UNIX"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -4774,7 +5498,21 @@
       "C++",
       "Firewall software",
       "JavaScript",
-      "Kali Linux"
+      "Kali Linux",
+      "Linux",
+      "Metasploit",
+      "Microsoft Active Directory",
+      "Microsoft Azure software",
+      "Microsoft PowerShell",
+      "MITRE ATT&CK software",
+      "Nmap",
+      "Oracle Java",
+      "Portswigger BurP Suite",
+      "Python",
+      "Qualys Cloud Platform",
+      "Splunk Enterprise",
+      "Tenable Nessus",
+      "UNIX"
     ],
     "technical_skills": [
       "Amazon Web Services AWS software",
@@ -4791,7 +5529,22 @@
       "Microsoft Azure software",
       "Microsoft PowerShell",
       "MITRE ATT&CK software",
-      "Nmap"
+      "Nmap",
+      "Oracle Java",
+      "Portswigger BurP Suite",
+      "Python",
+      "Qualys Cloud Platform",
+      "Splunk Enterprise",
+      "Tenable Nessus",
+      "UNIX",
+      "Ansible software",
+      "Apple iOS",
+      "Apple macOS",
+      "Docker",
+      "GitHub",
+      "Go",
+      "Google Android",
+      "IBM Terraform"
     ],
     "essential_skills": [
       "Critical Thinking",
@@ -4824,7 +5577,12 @@
       "Kubernetes",
       "Linux",
       "Microsoft Active Directory",
-      "Microsoft Azure software"
+      "Microsoft Azure software",
+      "Microsoft PowerShell",
+      "Oracle Java",
+      "Python",
+      "Single sign-on SSO",
+      "Splunk Enterprise"
     ],
     "technical_skills": [
       "Amazon Web Services AWS software",
@@ -4841,7 +5599,22 @@
       "Single sign-on SSO",
       "Splunk Enterprise",
       "Amazon Web Services AWS CloudFormation",
-      "Ansible software"
+      "Ansible software",
+      "Apple iOS",
+      "Apple macOS",
+      "Atlassian Confluence",
+      "Atlassian JIRA",
+      "Border Gateway Protocol BGP",
+      "C",
+      "C#",
+      "C++",
+      "Chef",
+      "Docker",
+      "Elasticsearch",
+      "Git",
+      "GitHub",
+      "Go",
+      "IBM DB2"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -4891,7 +5664,22 @@
       "Bash",
       "Border Gateway Protocol BGP",
       "C",
-      "C#"
+      "C#",
+      "C++",
+      "Extensible markup language XML",
+      "Go",
+      "Google Workspace software",
+      "Hypertext markup language HTML",
+      "IBM Terraform",
+      "JavaScript",
+      "Kubernetes",
+      "Microsoft Access",
+      "Microsoft Active Directory",
+      "Microsoft Azure software",
+      "Microsoft Excel",
+      "Microsoft Windows",
+      "Microsoft Windows Server",
+      "Oracle Java"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -4922,7 +5710,19 @@
       "Git",
       "Go",
       "JavaScript",
-      "Kubernetes"
+      "Kubernetes",
+      "Microsoft Azure software",
+      "MongoDB",
+      "Node.js",
+      "Oracle Java",
+      "PostgreSQL",
+      "Python",
+      "React",
+      "RESTful API",
+      "Rust programming language",
+      "Solidity",
+      "Structured query language SQL",
+      "TypeScript"
     ],
     "technical_skills": [
       "Amazon Web Services AWS software",
@@ -4939,7 +5739,22 @@
       "Oracle Java",
       "PostgreSQL",
       "Python",
-      "React"
+      "React",
+      "RESTful API",
+      "Rust programming language",
+      "Solidity",
+      "Structured query language SQL",
+      "TypeScript",
+      "Amazon Web Services AWS CloudFormation",
+      "Ansible software",
+      "Apache Kafka",
+      "Atlassian Confluence",
+      "Atlassian JIRA",
+      "C",
+      "GitHub",
+      "Google Angular",
+      "Grafana Labs Grafana Cloud",
+      "IBM Terraform"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -4970,7 +5785,21 @@
       "Bash",
       "C++",
       "Docker",
-      "Firewall software"
+      "Firewall software",
+      "Git",
+      "GitHub",
+      "Go",
+      "IBM Terraform",
+      "JavaScript",
+      "Jenkins CI",
+      "Kubernetes",
+      "Linux",
+      "Microsoft Active Directory",
+      "Microsoft Azure software",
+      "Microsoft PowerShell",
+      "Oracle Java",
+      "Python",
+      "Structured query language SQL"
     ],
     "technical_skills": [
       "Amazon Web Services AWS CloudFormation",
@@ -4987,7 +5816,22 @@
       "IBM Terraform",
       "JavaScript",
       "Jenkins CI",
-      "Kubernetes"
+      "Kubernetes",
+      "Linux",
+      "Microsoft Active Directory",
+      "Microsoft Azure software",
+      "Microsoft PowerShell",
+      "Oracle Java",
+      "Python",
+      "Structured query language SQL",
+      "Adobe Acrobat",
+      "Adobe Creative Cloud software",
+      "Adobe Photoshop",
+      "AJAX",
+      "Amazon DynamoDB",
+      "Amazon Elastic Compute Cloud EC2",
+      "Amazon Redshift",
+      "Apache Airflow"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -5037,7 +5881,22 @@
       "Adobe InDesign",
       "Adobe Photoshop",
       "AJAX",
-      "Amazon DynamoDB"
+      "Amazon DynamoDB",
+      "Amazon Elastic Compute Cloud EC2",
+      "Amazon Redshift",
+      "Ansible software",
+      "Apache Cassandra",
+      "Apache Hadoop",
+      "Apache Hive",
+      "Apache Kafka",
+      "Apache Maven",
+      "Apache Spark",
+      "Apache Subversion SVN",
+      "Apache Tomcat",
+      "Apple macOS",
+      "Autodesk AutoCAD",
+      "Autodesk Revit",
+      "Bash"
     ],
     "essential_skills": [
       "Critical Thinking",
@@ -5087,7 +5946,9 @@
       "Microsoft Project",
       "Microsoft SQL Server",
       "Microsoft Visio",
-      "Microsoft Visual Basic"
+      "Microsoft Visual Basic",
+      "Oracle Database",
+      "Oracle Java"
     ],
     "essential_skills": [
       "Mathematics",
@@ -5120,7 +5981,10 @@
       "Chatbot software",
       "Microsoft Excel",
       "Perforce software",
-      "Python"
+      "Python",
+      "R",
+      "The MathWorks MATLAB",
+      "Version control software"
     ],
     "technical_skills": [
       "Atlassian JIRA",
@@ -5137,7 +6001,22 @@
       "Adobe Photoshop",
       "Apple macOS",
       "Bash",
-      "Cascading style sheets CSS"
+      "Cascading style sheets CSS",
+      "Extensible markup language XML",
+      "Hypertext markup language HTML",
+      "IBM SPSS Statistics",
+      "JavaScript",
+      "Linux",
+      "Microsoft Access",
+      "Microsoft Visual Basic",
+      "Microsoft Visual Studio",
+      "Microsoft Windows",
+      "MySQL",
+      "Oracle Java",
+      "Perl",
+      "PHP",
+      "Salesforce software",
+      "SAS"
     ],
     "essential_skills": [
       "Mathematics",
@@ -5185,7 +6064,22 @@
       "C",
       "C++",
       "ESRI ArcGIS software",
-      "Extensible markup language XML"
+      "Extensible markup language XML",
+      "GitHub",
+      "Google Docs",
+      "IBM SPSS Statistics",
+      "Linux",
+      "Marketo Marketing Automation",
+      "Microsoft Access",
+      "Microsoft Project",
+      "Microsoft SharePoint",
+      "Microsoft SQL Server",
+      "Microsoft SQL Server Reporting Services SSRS",
+      "Microsoft Visio",
+      "Microsoft Visual Basic",
+      "Microsoft Visual Basic for Applications VBA",
+      "MySQL",
+      "Oracle PeopleSoft"
     ],
     "essential_skills": [
       "Mathematics",
@@ -5218,7 +6112,9 @@
       "SAS",
       "SAS JMP",
       "StataCorp Stata",
-      "Statistical software"
+      "Statistical software",
+      "Structured query language SQL",
+      "Tableau"
     ],
     "technical_skills": [
       "IBM SPSS Statistics",
@@ -5235,7 +6131,18 @@
       "Amazon Web Services AWS software",
       "Apache Hadoop",
       "Apache Spark",
-      "C++"
+      "C++",
+      "Extensible markup language XML",
+      "IBM DB2",
+      "Linux",
+      "Microsoft Access",
+      "Microsoft SQL Server",
+      "Microsoft Visual Basic",
+      "Microsoft Visual Basic for Applications VBA",
+      "SAP software",
+      "Teradata Database",
+      "The MathWorks MATLAB",
+      "UNIX"
     ],
     "essential_skills": [
       "Mathematics",
@@ -5268,7 +6175,8 @@
       "SAP software",
       "SAS",
       "StataCorp Stata",
-      "Statistical software"
+      "Statistical software",
+      "Structured query language SQL"
     ],
     "technical_skills": [
       "IBM SPSS Statistics",
@@ -5285,7 +6193,20 @@
       "C++",
       "Extensible markup language XML",
       "Git",
-      "JavaScript"
+      "JavaScript",
+      "Linux",
+      "Microsoft Access",
+      "Microsoft SQL Server",
+      "Microsoft Visual Studio",
+      "Microsoft Windows",
+      "MySQL",
+      "Oracle Database",
+      "Oracle Java",
+      "Perl",
+      "PHP",
+      "Shell script",
+      "The MathWorks MATLAB",
+      "UNIX"
     ],
     "essential_skills": [
       "Mathematics",
@@ -5318,7 +6239,19 @@
       "Git",
       "Microsoft Azure software",
       "Microsoft Excel",
-      "Microsoft Power BI"
+      "Microsoft Power BI",
+      "NumPy",
+      "pandas",
+      "Python",
+      "PyTorch",
+      "R",
+      "SAS",
+      "Scikit-learn",
+      "Snowflake",
+      "Structured query language SQL",
+      "Tableau",
+      "TensorFlow",
+      "The MathWorks MATLAB"
     ],
     "technical_skills": [
       "Amazon Web Services AWS software",
@@ -5335,7 +6268,22 @@
       "PyTorch",
       "R",
       "SAS",
-      "Scikit-learn"
+      "Scikit-learn",
+      "Snowflake",
+      "Structured query language SQL",
+      "Tableau",
+      "TensorFlow",
+      "The MathWorks MATLAB",
+      "Alteryx software",
+      "Amazon Elastic Compute Cloud EC2",
+      "Amazon Redshift",
+      "Apache Airflow",
+      "Apache Cassandra",
+      "Apache Hive",
+      "Apache Kafka",
+      "Atlassian Confluence",
+      "Atlassian JIRA",
+      "Bash"
     ],
     "essential_skills": [
       "Mathematics",
@@ -5368,7 +6316,11 @@
       "Python",
       "R",
       "Salesforce software",
-      "SAP software"
+      "SAP software",
+      "SAS",
+      "Snowflake",
+      "Structured query language SQL",
+      "Tableau"
     ],
     "technical_skills": [
       "Amazon Web Services AWS software",
@@ -5385,7 +6337,22 @@
       "Tableau",
       "Adobe Acrobat",
       "AJAX",
-      "Alteryx software"
+      "Alteryx software",
+      "Amazon DynamoDB",
+      "Amazon Elastic Compute Cloud EC2",
+      "Amazon Redshift",
+      "Apache Cassandra",
+      "Apache Hadoop",
+      "Apache Hive",
+      "Apache Kafka",
+      "Apache Spark",
+      "Apache Tomcat",
+      "Atlassian Confluence",
+      "Atlassian JIRA",
+      "Bash",
+      "C",
+      "C#",
+      "C++"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -5430,7 +6397,10 @@
       "Microsoft SharePoint",
       "Microsoft SQL Server",
       "Microsoft Visio",
-      "Microsoft Visual Basic"
+      "Microsoft Visual Basic",
+      "Oracle Java",
+      "SAS",
+      "Teradata Database"
     ],
     "essential_skills": [
       "Critical Thinking",
@@ -5471,7 +6441,17 @@
       "Microsoft SQL Server",
       "Microsoft Visio",
       "Microsoft Windows",
-      "MySQL"
+      "MySQL",
+      "Oracle Database",
+      "Oracle Java",
+      "Perl",
+      "Python",
+      "R",
+      "Ruby",
+      "SAP software",
+      "SAS",
+      "Structured query language SQL",
+      "The MathWorks MATLAB"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -5503,7 +6483,8 @@
       "Autodesk AutoCAD",
       "Autodesk Revit",
       "Chaos Enscape",
-      "McNeel Rhinoceros 3D"
+      "McNeel Rhinoceros 3D",
+      "Trimble SketchUp Pro"
     ],
     "technical_skills": [
       "Adobe Creative Cloud software",
@@ -5520,7 +6501,22 @@
       "Amazon Redshift",
       "Amazon Web Services AWS software",
       "Apache Cassandra",
-      "Apache Hadoop"
+      "Apache Hadoop",
+      "Apache Hive",
+      "Apache Maven",
+      "Autodesk AutoCAD Civil 3D",
+      "Bentley MicroStation",
+      "Chef",
+      "ESRI ArcGIS software",
+      "Intuit QuickBooks",
+      "Microsoft Access",
+      "Microsoft Excel",
+      "Microsoft PowerShell",
+      "Microsoft Project",
+      "Microsoft SQL Server",
+      "MongoDB",
+      "NoSQL",
+      "Oracle Primavera Enterprise Project Portfolio Management"
     ],
     "essential_skills": [
       "Critical Thinking",
@@ -5553,7 +6549,12 @@
       "Autodesk AutoCAD",
       "Autodesk AutoCAD Civil 3D",
       "Autodesk Revit",
-      "ESRI ArcGIS software"
+      "ESRI ArcGIS software",
+      "ESRI ArcView",
+      "Lumion",
+      "McNeel Rhinoceros 3D",
+      "Microsoft Excel",
+      "Trimble SketchUp Pro"
     ],
     "technical_skills": [
       "Adobe Creative Cloud software",
@@ -5570,7 +6571,9 @@
       "Microsoft Excel",
       "Trimble SketchUp Pro",
       "Adobe Acrobat",
-      "Bentley MicroStation"
+      "Bentley MicroStation",
+      "Microsoft Access",
+      "Microsoft Project"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -5614,7 +6617,13 @@
       "JavaScript Object Notation JSON",
       "Microsoft Access",
       "Microsoft Excel",
-      "Microsoft SharePoint"
+      "Microsoft SharePoint",
+      "Microsoft Visual Basic",
+      "Microsoft Windows",
+      "Oracle Database",
+      "Python",
+      "SAP software",
+      "Structured query language SQL"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -5719,7 +6728,8 @@
       "Dassault Systemes SolidWorks",
       "MathWorks Simulink",
       "Microsoft Excel",
-      "Python"
+      "Python",
+      "The MathWorks MATLAB"
     ],
     "technical_skills": [
       "Autodesk AutoCAD",
@@ -5736,7 +6746,15 @@
       "Linux",
       "Microsoft Access",
       "Microsoft Project",
-      "Microsoft Visio"
+      "Microsoft Visio",
+      "Microsoft Visual Basic",
+      "Microsoft Visual Studio",
+      "Microsoft Windows",
+      "Oracle Java",
+      "Perl",
+      "SAP software",
+      "Shell script",
+      "UNIX"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -5819,7 +6837,21 @@
       "JavaScript",
       "Linux",
       "Microsoft Access",
-      "Microsoft Azure software"
+      "Microsoft Azure software",
+      "Microsoft Project",
+      "Microsoft Teams",
+      "Microsoft Visio",
+      "Microsoft Visual Basic",
+      "Microsoft Windows",
+      "Oracle Database",
+      "Oracle Java",
+      "Red Hat Enterprise Linux",
+      "SAP software",
+      "SAS",
+      "Splunk Enterprise",
+      "Structured query language SQL",
+      "The MathWorks MATLAB",
+      "UNIX"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -5908,7 +6940,12 @@
       "Microsoft Access",
       "Microsoft Project",
       "Microsoft Visual Basic",
-      "Oracle Primavera Enterprise Project Portfolio Management"
+      "Oracle Primavera Enterprise Project Portfolio Management",
+      "Procore software",
+      "SAP software",
+      "Shell script",
+      "The MathWorks MATLAB",
+      "Trimble SketchUp Pro"
     ],
     "essential_skills": [
       "Active Listening",
@@ -6004,7 +7041,8 @@
       "Mozilla Firefox",
       "Oracle Java",
       "Python",
-      "SAP software"
+      "SAP software",
+      "Structured query language SQL"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -6037,7 +7075,12 @@
       "PCI Express PCIe",
       "Perl",
       "Python",
-      "Simulation program with integrated circuit emphasis SPICE"
+      "Simulation program with integrated circuit emphasis SPICE",
+      "SystemVerilog",
+      "The MathWorks MATLAB",
+      "Tool command language Tcl",
+      "Verilog",
+      "Very high speed integrated circuit VHSIC hardware description language VHDL simulation software"
     ],
     "technical_skills": [
       "C",
@@ -6054,7 +7097,17 @@
       "Verilog",
       "Very high speed integrated circuit VHSIC hardware description language VHDL simulation software",
       "Apache Subversion SVN",
-      "Autodesk AutoCAD"
+      "Autodesk AutoCAD",
+      "Git",
+      "Microsoft Access",
+      "Microsoft Excel",
+      "Microsoft Visio",
+      "Microsoft Visual Basic",
+      "Oracle Java",
+      "SAS",
+      "Shell script",
+      "Structured query language SQL",
+      "UNIX"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -6104,7 +7157,22 @@
       "Bentley MicroStation",
       "C",
       "C#",
-      "Dassault Systemes SolidWorks"
+      "Dassault Systemes SolidWorks",
+      "Eclipse IDE",
+      "ESRI ArcGIS software",
+      "Linux",
+      "Microsoft Project",
+      "Microsoft SQL Server",
+      "Microsoft Visio",
+      "Microsoft Visual Basic",
+      "Microsoft Visual Basic for Applications VBA",
+      "Microsoft Visual Studio",
+      "Microsoft Windows",
+      "Microsoft Windows Server",
+      "Oracle Primavera Enterprise Project Portfolio Management",
+      "Perl",
+      "SAP software",
+      "Shell script"
     ],
     "essential_skills": [
       "Writing",
@@ -6149,7 +7217,8 @@
       "Oracle Database",
       "Oracle Java",
       "Structured query language SQL",
-      "Trimble SketchUp Pro"
+      "Trimble SketchUp Pro",
+      "UNIX"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -6199,7 +7268,18 @@
       "Extensible markup language XML",
       "JUnit",
       "Linux",
-      "Microsoft Project"
+      "Microsoft Project",
+      "Microsoft SQL Server",
+      "Microsoft Visio",
+      "Microsoft Visual Basic",
+      "Microsoft Visual Studio",
+      "Oracle Java",
+      "Perl",
+      "Ruby",
+      "SAP software",
+      "Selenium",
+      "Structured query language SQL",
+      "UNIX"
     ],
     "essential_skills": [
       "Critical Thinking",
@@ -6322,7 +7402,17 @@
       "Microsoft Access",
       "Microsoft Project",
       "Microsoft SharePoint",
-      "Microsoft SQL Server"
+      "Microsoft SQL Server",
+      "Microsoft Visio",
+      "Microsoft Visual Basic",
+      "Microsoft Visual Basic for Applications VBA",
+      "Microsoft Visual Studio",
+      "Python",
+      "R",
+      "SAS",
+      "Shell script",
+      "The MathWorks MATLAB",
+      "UNIX Shell"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -6364,7 +7454,20 @@
       "Cascading style sheets CSS",
       "Dassault Systemes SolidWorks",
       "Extensible markup language XML",
-      "Hypertext markup language HTML"
+      "Hypertext markup language HTML",
+      "IBM SPSS Statistics",
+      "JavaScript",
+      "JavaScript Object Notation JSON",
+      "jQuery",
+      "Linux",
+      "Microsoft Visio",
+      "Microsoft Visual Basic",
+      "Mozilla Firefox",
+      "Oracle Java",
+      "Python",
+      "R",
+      "SAS",
+      "The MathWorks MATLAB"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -6397,7 +7500,11 @@
       "Kubernetes",
       "Microsoft Azure software",
       "Microsoft Excel",
-      "Microsoft Power BI"
+      "Microsoft Power BI",
+      "Microsoft Power Platform software",
+      "Oracle Java",
+      "Python",
+      "Structured query language SQL"
     ],
     "technical_skills": [
       "Amazon Web Services AWS software",
@@ -6414,7 +7521,22 @@
       "Structured query language SQL",
       "Amazon DynamoDB",
       "Amazon Elastic Compute Cloud EC2",
-      "Amazon Web Services AWS CloudFormation"
+      "Amazon Web Services AWS CloudFormation",
+      "Ansible software",
+      "Apache Cassandra",
+      "Apache Kafka",
+      "Apache Maven",
+      "Apache Subversion SVN",
+      "Apache Tomcat",
+      "Atlassian JIRA",
+      "Bash",
+      "C",
+      "C#",
+      "C++",
+      "Chef",
+      "Dassault Systemes SolidWorks",
+      "Django",
+      "Elasticsearch"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -6585,7 +7707,21 @@
       "Chef",
       "ESRI ArcGIS software",
       "Microsoft Access",
-      "Microsoft Project"
+      "Microsoft Project",
+      "Microsoft SharePoint",
+      "Microsoft SQL Server",
+      "Microsoft Visio",
+      "Microsoft Visual Basic",
+      "Microsoft Visual Basic for Applications VBA",
+      "Oracle Primavera Enterprise Project Portfolio Management",
+      "Perl",
+      "Puppet",
+      "R",
+      "SAP software",
+      "Shell script",
+      "Teradata Database",
+      "The MathWorks MATLAB",
+      "Trimble SketchUp Pro"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -6675,7 +7811,22 @@
       "C",
       "C#",
       "C++",
-      "Extensible markup language XML"
+      "Extensible markup language XML",
+      "Git",
+      "JavaScript",
+      "JavaScript Object Notation JSON",
+      "Jenkins CI",
+      "JUnit",
+      "Linux",
+      "Microsoft .NET Framework",
+      "Microsoft Project",
+      "Microsoft Visio",
+      "Microsoft Visual Studio",
+      "Microsoft Windows",
+      "Node.js",
+      "Oracle Java",
+      "Perl",
+      "Salesforce software"
     ],
     "essential_skills": [
       "Critical Thinking",
@@ -6803,7 +7954,10 @@
       "Oracle Database",
       "Oracle Java",
       "Python",
-      "R"
+      "R",
+      "SAP software",
+      "SAS",
+      "The MathWorks MATLAB"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -6877,7 +8031,10 @@
       "C++",
       "Dassault Systemes SolidWorks",
       "Embedded systems development software",
-      "MathWorks Simulink"
+      "MathWorks Simulink",
+      "Microsoft Excel",
+      "Python",
+      "The MathWorks MATLAB"
     ],
     "technical_skills": [
       "ANSYS simulation software",
@@ -6894,7 +8051,11 @@
       "Linux",
       "Microsoft Project",
       "Microsoft Visio",
-      "Microsoft Visual Basic"
+      "Microsoft Visual Basic",
+      "Microsoft Windows",
+      "Oracle Java",
+      "SAP software",
+      "Structured query language SQL"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -6934,7 +8095,18 @@
       "Linux",
       "Microsoft Access",
       "Microsoft Excel",
-      "Microsoft Project"
+      "Microsoft Project",
+      "Microsoft Visual Basic",
+      "Microsoft Windows",
+      "Microsoft Windows Server",
+      "Oracle Java",
+      "Perl",
+      "Python",
+      "SAP software",
+      "SAS",
+      "Shell script",
+      "The MathWorks MATLAB",
+      "UNIX"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -6982,7 +8154,15 @@
       "Go",
       "Linux",
       "Microsoft .NET Framework",
-      "Microsoft Excel"
+      "Microsoft Excel",
+      "Microsoft Visio",
+      "Microsoft Visual Basic",
+      "Oracle Java",
+      "Perl",
+      "R",
+      "SAS",
+      "Shell script",
+      "UNIX"
     ],
     "essential_skills": [
       "Critical Thinking",
@@ -7015,7 +8195,9 @@
       "Dassault Systemes SolidWorks",
       "Git",
       "Linux",
-      "Oracle Java"
+      "Oracle Java",
+      "Python",
+      "The MathWorks MATLAB"
     ],
     "technical_skills": [
       "Autodesk AutoCAD",
@@ -7032,7 +8214,16 @@
       "Atlassian JIRA",
       "Bentley MicroStation",
       "JavaScript",
-      "Microsoft .NET Framework"
+      "Microsoft .NET Framework",
+      "Microsoft Excel",
+      "Microsoft Project",
+      "Microsoft Visio",
+      "Microsoft Visual Basic",
+      "Microsoft Visual Studio",
+      "Microsoft Windows",
+      "Oracle Database",
+      "Structured query language SQL",
+      "UNIX"
     ],
     "essential_skills": [
       "Critical Thinking",
@@ -7106,7 +8297,8 @@
       "Linux",
       "Microsoft Excel",
       "PTC Creo Parametric",
-      "Python"
+      "Python",
+      "The MathWorks MATLAB"
     ],
     "technical_skills": [
       "ANSYS simulation software",
@@ -7123,7 +8315,20 @@
       "Autodesk AutoCAD",
       "Bentley MicroStation",
       "C#",
-      "ESRI ArcGIS software"
+      "ESRI ArcGIS software",
+      "Extensible markup language XML",
+      "JUnit",
+      "Microsoft .NET Framework",
+      "Microsoft Access",
+      "Microsoft Project",
+      "Microsoft SQL Server",
+      "Microsoft Visio",
+      "Microsoft Visual Basic",
+      "Microsoft Visual Studio",
+      "Oracle Java",
+      "Structured query language SQL",
+      "Tableau",
+      "UNIX"
     ],
     "essential_skills": [
       "Critical Thinking",
@@ -7169,7 +8374,16 @@
       "Google Workspace software",
       "JavaScript",
       "Linux",
-      "Microsoft Access"
+      "Microsoft Access",
+      "Microsoft Project",
+      "Microsoft Visio",
+      "Microsoft Visual Basic",
+      "Microsoft Visual Basic for Applications VBA",
+      "R",
+      "Salesforce software",
+      "Structured query language SQL",
+      "The MathWorks MATLAB",
+      "Trimble SketchUp Pro"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -7201,7 +8415,10 @@
       "Autodesk AutoCAD Civil 3D",
       "Autodesk Navisworks",
       "Autodesk Revit",
-      "Bentley MicroStation"
+      "Bentley MicroStation",
+      "McNeel Rhinoceros 3D",
+      "Microsoft Excel",
+      "Trimble SketchUp Pro"
     ],
     "technical_skills": [
       "Adobe Creative Cloud software",
@@ -7218,7 +8435,16 @@
       "Adobe Acrobat",
       "Adobe After Effects",
       "Adobe InDesign",
-      "C"
+      "C",
+      "Dassault Systemes SolidWorks",
+      "ESRI ArcGIS software",
+      "Extensible markup language XML",
+      "Microsoft .NET Framework",
+      "Microsoft Access",
+      "Microsoft Project",
+      "Microsoft Visio",
+      "Microsoft Windows",
+      "SAP software"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -7263,7 +8489,12 @@
       "Microsoft Access",
       "Microsoft Project",
       "Microsoft SharePoint",
-      "Microsoft Visio"
+      "Microsoft Visio",
+      "Perl",
+      "Python",
+      "SAP software",
+      "The MathWorks MATLAB",
+      "UNIX"
     ],
     "essential_skills": [
       "Active Listening",
@@ -7310,7 +8541,8 @@
       "Extensible markup language XML",
       "Microsoft Access",
       "Microsoft Project",
-      "SAP software"
+      "SAP software",
+      "Trimble SketchUp Pro"
     ],
     "essential_skills": [],
     "typical_education": "Bachelor's Degree"
@@ -7344,7 +8576,15 @@
       "Microsoft Project",
       "Microsoft SharePoint",
       "Microsoft SQL Server",
-      "Microsoft Visio"
+      "Microsoft Visio",
+      "Oracle Database",
+      "Oracle Java",
+      "Python",
+      "Red Hat Enterprise Linux",
+      "SAP software",
+      "Selenium",
+      "Structured query language SQL",
+      "UNIX"
     ],
     "essential_skills": [
       "Critical Thinking",
@@ -7425,7 +8665,13 @@
       "Microsoft Access",
       "Microsoft Project",
       "Microsoft Visual Basic",
-      "Microsoft Windows"
+      "Microsoft Windows",
+      "Oracle Database",
+      "Oracle Primavera Enterprise Project Portfolio Management",
+      "Python",
+      "SAP software",
+      "The MathWorks MATLAB",
+      "UNIX"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -7497,7 +8743,10 @@
       "Microsoft Windows",
       "Oracle Java",
       "Python",
-      "SAP software"
+      "SAP software",
+      "Structured query language SQL",
+      "The MathWorks MATLAB",
+      "UNIX"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -7571,7 +8820,10 @@
       "Microsoft Visio",
       "Microsoft Visual Basic",
       "Microsoft Visual Studio",
-      "Microsoft Windows"
+      "Microsoft Windows",
+      "SAP software",
+      "The MathWorks MATLAB",
+      "UNIX"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -7769,7 +9021,9 @@
       "Microsoft SharePoint",
       "Microsoft Visio",
       "Microsoft Visual Basic",
-      "Microsoft Visual Basic for Applications VBA"
+      "Microsoft Visual Basic for Applications VBA",
+      "Python",
+      "Structured query language SQL"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -8017,7 +9271,16 @@
       "C++",
       "Docker",
       "Git",
-      "GitHub"
+      "GitHub",
+      "Linux",
+      "Oracle Java",
+      "Perl",
+      "Python",
+      "R",
+      "Snakemake",
+      "Structured query language SQL",
+      "The MathWorks MATLAB",
+      "UNIX"
     ],
     "technical_skills": [
       "Amazon Web Services AWS software",
@@ -8034,7 +9297,22 @@
       "Python",
       "R",
       "Snakemake",
-      "Structured query language SQL"
+      "Structured query language SQL",
+      "The MathWorks MATLAB",
+      "UNIX",
+      "Apache Hadoop",
+      "C#",
+      "Django",
+      "Extensible markup language XML",
+      "Hypertext markup language HTML",
+      "IBM SPSS Statistics",
+      "JavaScript",
+      "JavaScript Object Notation JSON",
+      "jQuery",
+      "Microsoft Access",
+      "Microsoft Active Server Pages ASP",
+      "Microsoft Azure software",
+      "Microsoft Excel"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -8463,7 +9741,18 @@
       "Linux",
       "Microsoft Access",
       "Microsoft Azure software",
-      "Microsoft Excel"
+      "Microsoft Excel",
+      "Microsoft Visual Basic",
+      "Microsoft Visual Studio",
+      "Microsoft Windows",
+      "MySQL",
+      "Oracle Database",
+      "Oracle Java",
+      "Perl",
+      "Puppet",
+      "Structured query language SQL",
+      "The MathWorks MATLAB",
+      "UNIX"
     ],
     "essential_skills": [
       "Science",
@@ -8745,7 +10034,18 @@
       "Microsoft Access",
       "Microsoft SharePoint",
       "Microsoft SQL Server",
-      "Microsoft Visio"
+      "Microsoft Visio",
+      "Microsoft Visual Studio",
+      "Microsoft Windows",
+      "NoSQL",
+      "Oracle Database",
+      "Oracle Java",
+      "Python",
+      "Salesforce software",
+      "SAP software",
+      "SAS",
+      "Splunk Enterprise",
+      "The MathWorks MATLAB"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -8842,7 +10142,8 @@
       "C++",
       "Microsoft Access",
       "Microsoft Active Server Pages ASP",
-      "Microsoft Visual Basic"
+      "Microsoft Visual Basic",
+      "The MathWorks MATLAB"
     ],
     "essential_skills": [
       "Critical Thinking",
@@ -8885,7 +10186,22 @@
       "Atlassian JIRA",
       "Bash",
       "C",
-      "C#"
+      "C#",
+      "C++",
+      "Docker",
+      "Elasticsearch",
+      "Epic Systems",
+      "ESRI ArcGIS software",
+      "Extensible markup language XML",
+      "Git",
+      "GitHub",
+      "Go",
+      "JavaScript",
+      "JavaScript Object Notation JSON",
+      "Linux",
+      "Microsoft Azure software",
+      "Microsoft Excel",
+      "Microsoft Project"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -8918,7 +10234,9 @@
       "R",
       "SAS",
       "StataCorp Stata",
-      "Statistical software"
+      "Statistical software",
+      "Structured query language SQL",
+      "Tableau"
     ],
     "technical_skills": [
       "Microsoft Access",
@@ -8935,7 +10253,14 @@
       "IBM SPSS Statistics",
       "Microsoft SQL Server",
       "Microsoft Visual Basic",
-      "Microsoft Visual Basic for Applications VBA"
+      "Microsoft Visual Basic for Applications VBA",
+      "Mozilla Firefox",
+      "MySQL",
+      "Oracle Java",
+      "Teradata Database",
+      "The MathWorks MATLAB",
+      "UNIX",
+      "UNIX Shell"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -8976,7 +10301,8 @@
       "MySQL",
       "Python",
       "SAS",
-      "Tableau"
+      "Tableau",
+      "The MathWorks MATLAB"
     ],
     "essential_skills": [
       "Writing",
@@ -9026,7 +10352,14 @@
       "Microsoft Access",
       "Microsoft Active Server Pages ASP",
       "Microsoft Project",
-      "Microsoft Teams"
+      "Microsoft Teams",
+      "Oracle Java",
+      "Oracle PeopleSoft",
+      "Perl",
+      "Structured query language SQL",
+      "Tableau",
+      "The MathWorks MATLAB",
+      "Zoom"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -9269,7 +10602,13 @@
       "Extensible markup language XML",
       "Hypertext markup language HTML",
       "Microsoft Access",
-      "Microsoft Project"
+      "Microsoft Project",
+      "Microsoft SharePoint",
+      "Oracle Database",
+      "Oracle Java",
+      "SAP software",
+      "Structured query language SQL",
+      "Trimble SketchUp Pro"
     ],
     "essential_skills": [
       "Active Listening",
@@ -9314,7 +10653,10 @@
       "IBM SPSS Statistics",
       "Microsoft Access",
       "Microsoft SharePoint",
-      "Microsoft Windows"
+      "Microsoft Windows",
+      "SAS",
+      "Structured query language SQL",
+      "The MathWorks MATLAB"
     ],
     "essential_skills": [
       "Writing",
@@ -9473,7 +10815,8 @@
       "Microsoft Power BI",
       "SAP software",
       "Structured query language SQL",
-      "Tableau"
+      "Tableau",
+      "Transportation management system TMS software"
     ],
     "technical_skills": [
       "ESRI ArcGIS software",
@@ -9490,7 +10833,14 @@
       "Adobe InDesign",
       "Adobe Photoshop",
       "Autodesk AutoCAD",
-      "Autodesk AutoCAD Civil 3D"
+      "Autodesk AutoCAD Civil 3D",
+      "Bentley MicroStation",
+      "IBM SPSS Statistics",
+      "Microsoft Project",
+      "Microsoft Visual Basic",
+      "Oracle Primavera Enterprise Project Portfolio Management",
+      "Python",
+      "SAS"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -9763,7 +11113,11 @@
       "Microsoft SQL Server",
       "Microsoft Visual Basic",
       "Oracle Java",
-      "Perl"
+      "Perl",
+      "SAS",
+      "Structured query language SQL",
+      "Tableau",
+      "The MathWorks MATLAB"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -9872,7 +11226,12 @@
       "Microsoft Project",
       "Microsoft SharePoint",
       "Microsoft SQL Server",
-      "Microsoft Visio"
+      "Microsoft Visio",
+      "Microsoft Visual Basic",
+      "Microsoft Windows",
+      "Selenium",
+      "Structured query language SQL",
+      "The MathWorks MATLAB"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -9918,7 +11277,22 @@
       "Amazon Elastic Compute Cloud EC2",
       "Amazon Web Services AWS software",
       "Ansible software",
-      "Atlassian Confluence"
+      "Atlassian Confluence",
+      "Atlassian JIRA",
+      "Autodesk AutoCAD",
+      "Bentley MicroStation",
+      "C#",
+      "Cascading style sheets CSS",
+      "Git",
+      "GitHub",
+      "Google Analytics",
+      "Hypertext markup language HTML",
+      "JavaScript",
+      "jQuery",
+      "Linux",
+      "Microsoft .NET Framework",
+      "Microsoft Access",
+      "Microsoft Azure software"
     ],
     "essential_skills": [
       "Critical Thinking",
@@ -11609,7 +12983,8 @@
       "Linux",
       "Microsoft Excel",
       "Microsoft Visual Studio",
-      "MySQL"
+      "MySQL",
+      "PHP"
     ],
     "essential_skills": [
       "Speaking",
@@ -12024,7 +13399,22 @@
       "Bash",
       "C#",
       "C++",
-      "Docker"
+      "Docker",
+      "Eclipse IDE",
+      "Elasticsearch",
+      "Extensible markup language XML",
+      "Git",
+      "GitHub",
+      "Go",
+      "Google Angular",
+      "Google Docs",
+      "Hypertext markup language HTML",
+      "JavaScript",
+      "JavaScript Object Notation JSON",
+      "Jenkins CI",
+      "jQuery",
+      "JUnit",
+      "Linux"
     ],
     "essential_skills": [
       "Speaking",
@@ -12448,7 +13838,9 @@
       "Microsoft Access",
       "Microsoft Visual Studio",
       "Perl",
-      "Python"
+      "Python",
+      "R",
+      "SAS"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -12523,7 +13915,15 @@
       "Facebook",
       "Google Workspace software",
       "Hypertext markup language HTML",
-      "JavaScript"
+      "JavaScript",
+      "Microsoft Access",
+      "Microsoft SharePoint",
+      "Microsoft Visio",
+      "Microsoft Windows",
+      "Oracle Java",
+      "PHP",
+      "Structured query language SQL",
+      "Zoom"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -12627,7 +14027,13 @@
       "Extensible markup language XML",
       "Hypertext markup language HTML",
       "JavaScript",
-      "Microsoft Access"
+      "Microsoft Access",
+      "Microsoft Project",
+      "Microsoft SharePoint",
+      "Microsoft Visio",
+      "Oracle Java",
+      "Oracle PL/SQL",
+      "Structured query language SQL"
     ],
     "essential_skills": [
       "Learning Strategies",
@@ -12756,7 +14162,11 @@
       "Cascading style sheets CSS",
       "Facebook",
       "Hypertext markup language HTML",
-      "JavaScript"
+      "JavaScript",
+      "jQuery",
+      "Microsoft Excel",
+      "PHP",
+      "WordPress"
     ],
     "essential_skills": [
       "Active Listening",
@@ -12819,7 +14229,9 @@
       "Facebook",
       "Hypertext markup language HTML",
       "Intuit QuickBooks",
-      "JavaScript"
+      "JavaScript",
+      "Python",
+      "Trimble SketchUp Pro"
     ],
     "essential_skills": [],
     "typical_education": "Some College"
@@ -12845,7 +14257,15 @@
       "Adobe Photoshop",
       "Adobe Premiere Pro",
       "Autodesk Maya",
-      "Canva"
+      "Canva",
+      "Cascading style sheets CSS",
+      "Figma",
+      "Hypertext markup language HTML",
+      "Maxon Cinema 4D",
+      "Microsoft Excel",
+      "SideFX Houdini",
+      "Unity Technologies Unity",
+      "Unreal Technology Unreal Engine"
     ],
     "technical_skills": [
       "Adobe After Effects",
@@ -12862,7 +14282,22 @@
       "Maxon Cinema 4D",
       "Microsoft Excel",
       "SideFX Houdini",
-      "Unity Technologies Unity"
+      "Unity Technologies Unity",
+      "Unreal Technology Unreal Engine",
+      "Adobe Acrobat",
+      "AJAX",
+      "Apple macOS",
+      "Autodesk AutoCAD Civil 3D",
+      "C",
+      "C++",
+      "Extensible markup language XML",
+      "JavaScript",
+      "jQuery",
+      "Microsoft Visio",
+      "Microsoft Windows",
+      "PHP",
+      "Python",
+      "Trimble SketchUp Pro"
     ],
     "essential_skills": [
       "Active Listening",
@@ -12907,7 +14342,19 @@
       "Autodesk AutoCAD",
       "Autodesk Revit",
       "C",
-      "C#"
+      "C#",
+      "C++",
+      "Cascading style sheets CSS",
+      "ESRI ArcGIS software",
+      "Hypertext markup language HTML",
+      "JavaScript",
+      "jQuery",
+      "Microsoft Access",
+      "Microsoft Project",
+      "Python",
+      "SAP software",
+      "The MathWorks MATLAB",
+      "Trimble SketchUp Pro"
     ],
     "essential_skills": [
       "Active Listening",
@@ -13004,7 +14451,10 @@
       "Adobe Photoshop",
       "Adobe Premiere Pro",
       "Canva",
-      "Cascading style sheets CSS"
+      "Cascading style sheets CSS",
+      "Figma",
+      "Hypertext markup language HTML",
+      "Microsoft Excel"
     ],
     "technical_skills": [
       "Adobe After Effects",
@@ -13021,7 +14471,22 @@
       "Adobe Acrobat",
       "AJAX",
       "Apple macOS",
-      "Autodesk AutoCAD"
+      "Autodesk AutoCAD",
+      "Autodesk AutoCAD Civil 3D",
+      "Autodesk Revit",
+      "Bentley MicroStation",
+      "Extensible markup language XML",
+      "Facebook",
+      "Google Docs",
+      "Intuit QuickBooks",
+      "JavaScript",
+      "jQuery",
+      "Microsoft Access",
+      "Microsoft Project",
+      "Microsoft Visio",
+      "Microsoft Windows",
+      "PHP",
+      "Structured query language SQL"
     ],
     "essential_skills": [
       "Active Listening"
@@ -13049,7 +14514,8 @@
       "Autodesk AutoCAD",
       "Autodesk Revit",
       "Chaos Enscape",
-      "Microsoft Excel"
+      "Microsoft Excel",
+      "Trimble SketchUp Pro"
     ],
     "technical_skills": [
       "Adobe Creative Cloud software",
@@ -13218,7 +14684,22 @@
       "Canva",
       "Cascading style sheets CSS",
       "Extensible markup language XML",
-      "Facebook"
+      "Facebook",
+      "Google Analytics",
+      "Google Docs",
+      "Google Workspace software",
+      "Hypertext markup language HTML",
+      "JavaScript",
+      "Microsoft Access",
+      "Microsoft Project",
+      "Microsoft Teams",
+      "Microsoft Visio",
+      "Microsoft Windows",
+      "PHP",
+      "Slack",
+      "TikTok",
+      "WordPress",
+      "Zoom"
     ],
     "essential_skills": [
       "Active Listening",
@@ -13334,7 +14815,9 @@
       "Python",
       "Salesforce software",
       "Structured query language SQL",
-      "Swift"
+      "Swift",
+      "UNIX",
+      "UNIX Shell"
     ],
     "essential_skills": [
       "Active Listening",
@@ -13646,7 +15129,14 @@
       "Cascading style sheets CSS",
       "Cisco Webex",
       "Facebook",
-      "Google Analytics"
+      "Google Analytics",
+      "Google Docs",
+      "HubSpot software",
+      "Hypertext markup language HTML",
+      "JavaScript",
+      "Marketo Marketing Automation",
+      "Microsoft Project",
+      "Salesforce software"
     ],
     "essential_skills": [
       "Active Listening",
@@ -13691,7 +15181,11 @@
       "Extensible markup language XML",
       "Facebook",
       "Google Analytics",
-      "Google Docs"
+      "Google Docs",
+      "Microsoft Project",
+      "Microsoft SharePoint",
+      "Microsoft Visio",
+      "WordPress"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -13738,7 +15232,21 @@
       "Autodesk AutoCAD",
       "Cascading style sheets CSS",
       "Dassault Systemes SolidWorks",
-      "Epic Systems"
+      "Epic Systems",
+      "Git",
+      "GitHub",
+      "Hypertext markup language HTML",
+      "JavaScript",
+      "Microsoft Access",
+      "Microsoft ASP.NET",
+      "Microsoft Project",
+      "Microsoft SQL Server",
+      "Microsoft SQL Server Reporting Services SSRS",
+      "Microsoft Visual Basic",
+      "Oracle Java",
+      "PHP",
+      "SAS",
+      "Structured query language SQL"
     ],
     "essential_skills": [
       "Writing",
@@ -13785,7 +15293,17 @@
       "Facebook",
       "Figma",
       "Google Analytics",
-      "Google Docs"
+      "Google Docs",
+      "Google Workspace software",
+      "HubSpot software",
+      "Hypertext markup language HTML",
+      "Microsoft Access",
+      "Microsoft Project",
+      "Microsoft SharePoint",
+      "MySQL",
+      "PHP",
+      "Slack",
+      "WordPress"
     ],
     "essential_skills": [
       "Writing",
@@ -14095,7 +15613,9 @@
       "Adobe Photoshop",
       "Adobe Premiere Pro",
       "Apple Final Cut Pro",
-      "DaVinci Resolve"
+      "DaVinci Resolve",
+      "TikTok",
+      "Video editing software"
     ],
     "technical_skills": [
       "Adobe After Effects",
@@ -14112,7 +15632,8 @@
       "Cascading style sheets CSS",
       "Extensible markup language XML",
       "Hypertext markup language HTML",
-      "JavaScript"
+      "JavaScript",
+      "Microsoft Excel"
     ],
     "essential_skills": [
       "Active Listening",
@@ -16302,7 +17823,11 @@
       "Microsoft Visio",
       "Microsoft Visual Basic",
       "Microsoft Windows",
-      "R"
+      "R",
+      "SAS",
+      "Structured query language SQL",
+      "Tableau",
+      "Teradata Database"
     ],
     "essential_skills": [
       "Reading Comprehension"
@@ -17278,7 +18803,10 @@
       "Microsoft PowerShell",
       "Microsoft SharePoint",
       "Microsoft SQL Server",
-      "Microsoft Windows"
+      "Microsoft Windows",
+      "Microsoft Windows Server",
+      "Puppet",
+      "Salesforce software"
     ],
     "essential_skills": [
       "Critical Thinking",
@@ -17435,7 +18963,22 @@
       "JavaScript",
       "Linux",
       "Microsoft Access",
-      "Microsoft Azure software"
+      "Microsoft Azure software",
+      "Microsoft PowerShell",
+      "Microsoft SharePoint",
+      "Microsoft SQL Server",
+      "Microsoft Visio",
+      "Oracle Java",
+      "Oracle PeopleSoft",
+      "Python",
+      "R",
+      "SAP software",
+      "SAS",
+      "Splunk Enterprise",
+      "Structured query language SQL",
+      "Tableau",
+      "TensorFlow",
+      "Teradata Database"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -19105,7 +20648,20 @@
       "Microsoft Access",
       "Microsoft Edge",
       "Microsoft Excel",
-      "Microsoft Project"
+      "Microsoft Project",
+      "Microsoft SharePoint",
+      "Microsoft Visio",
+      "Microsoft Windows",
+      "Mozilla Firefox",
+      "Oracle Database",
+      "Oracle Primavera Enterprise Project Portfolio Management",
+      "R",
+      "Salesforce software",
+      "SAP software",
+      "SAS",
+      "Tableau",
+      "Teradata Database",
+      "Yardi software"
     ],
     "essential_skills": [
       "Active Listening",
@@ -19282,7 +20838,13 @@
       "Intuit QuickBooks",
       "Microsoft Access",
       "Microsoft Edge",
-      "Microsoft Excel"
+      "Microsoft Excel",
+      "Microsoft SharePoint",
+      "Microsoft Windows",
+      "Mozilla Firefox",
+      "Oracle PeopleSoft",
+      "Salesforce software",
+      "SAP software"
     ],
     "essential_skills": [
       "Active Listening",
@@ -19502,7 +21064,13 @@
       "Microsoft Azure software",
       "Microsoft Project",
       "Microsoft SharePoint",
-      "Oracle Database"
+      "Oracle Database",
+      "Oracle PeopleSoft",
+      "R",
+      "SAP software",
+      "SAS",
+      "Teradata Database",
+      "Zoom"
     ],
     "essential_skills": [
       "Speaking",
@@ -19578,7 +21146,22 @@
       "Epic Systems",
       "ESRI ArcGIS software",
       "Extensible markup language XML",
-      "Facebook"
+      "Facebook",
+      "Google Analytics",
+      "Google Docs",
+      "HubSpot software",
+      "Hypertext markup language HTML",
+      "IBM SPSS Statistics",
+      "Intuit QuickBooks",
+      "Marketo Marketing Automation",
+      "Microsoft Access",
+      "Microsoft Project",
+      "Microsoft SharePoint",
+      "Microsoft Teams",
+      "Microsoft Visio",
+      "Microsoft Visual Basic",
+      "Microsoft Windows",
+      "Mozilla Firefox"
     ],
     "essential_skills": [
       "Active Listening",
@@ -19740,7 +21323,22 @@
       "Border Gateway Protocol BGP",
       "C",
       "C++",
-      "Dassault Systemes SolidWorks"
+      "Dassault Systemes SolidWorks",
+      "Docker",
+      "Extensible markup language XML",
+      "Google Workspace software",
+      "IBM DB2",
+      "JavaScript",
+      "Kubernetes",
+      "Linux",
+      "Microsoft Access",
+      "Microsoft Active Directory",
+      "Microsoft Project",
+      "Microsoft SharePoint",
+      "Microsoft SQL Server",
+      "Microsoft Teams",
+      "Microsoft Visio",
+      "Microsoft Windows Server"
     ],
     "essential_skills": [
       "Speaking",
@@ -19831,7 +21429,15 @@
       "Microsoft SharePoint",
       "Microsoft Teams",
       "Microsoft Visio",
-      "Microsoft Windows"
+      "Microsoft Windows",
+      "Mozilla Firefox",
+      "Oracle Database",
+      "Oracle PeopleSoft",
+      "Salesforce software",
+      "SAP software",
+      "Slack",
+      "Tableau",
+      "Yardi software"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -20242,7 +21848,14 @@
       "Microsoft Access",
       "Microsoft SharePoint",
       "Microsoft Teams",
-      "Microsoft Windows"
+      "Microsoft Windows",
+      "Oracle Database",
+      "Oracle PeopleSoft",
+      "Salesforce software",
+      "SAP software",
+      "Slack",
+      "Yardi software",
+      "Zoom"
     ],
     "essential_skills": [
       "Active Listening",
@@ -20931,7 +22544,14 @@
       "Facebook",
       "Google Docs",
       "Intuit QuickBooks",
-      "Microsoft Access"
+      "Microsoft Access",
+      "Microsoft Project",
+      "Microsoft Team Foundation Server",
+      "Microsoft Visio",
+      "Oracle PeopleSoft",
+      "Oracle Primavera Enterprise Project Portfolio Management",
+      "SAP software",
+      "Slack"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -21038,7 +22658,22 @@
       "Atlassian Confluence",
       "Atlassian JIRA",
       "Canva",
-      "Cisco Webex"
+      "Cisco Webex",
+      "Facebook",
+      "Google Docs",
+      "Google Sheets",
+      "Google Workspace software",
+      "Hypertext markup language HTML",
+      "IBM SPSS Statistics",
+      "Intuit QuickBooks",
+      "Kronos Workforce Timekeeper",
+      "Linux",
+      "Microsoft Access",
+      "Microsoft Active Server Pages ASP",
+      "Microsoft Project",
+      "Microsoft SharePoint",
+      "Microsoft SQL Server",
+      "Microsoft Teams"
     ],
     "essential_skills": [
       "Active Listening",
@@ -21139,7 +22774,19 @@
       "jQuery",
       "Microsoft Access",
       "Microsoft Excel",
-      "Microsoft Project"
+      "Microsoft Project",
+      "Microsoft SharePoint",
+      "Microsoft Visio",
+      "Microsoft Visual Basic",
+      "Microsoft Windows",
+      "MySQL",
+      "Oracle Java",
+      "Perl",
+      "PHP",
+      "Python",
+      "Salesforce software",
+      "SAP software",
+      "UNIX"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -21233,7 +22880,8 @@
       "Microsoft SharePoint",
       "Microsoft Windows",
       "Oracle PeopleSoft",
-      "SAP software"
+      "SAP software",
+      "Yardi software"
     ],
     "essential_skills": [
       "Reading Comprehension",
@@ -21341,7 +22989,10 @@
       "Microsoft Visual Basic",
       "Microsoft Visual Studio",
       "Oracle Java",
-      "Oracle PL/SQL"
+      "Oracle PL/SQL",
+      "Structured query language SQL",
+      "Tableau",
+      "The MathWorks MATLAB"
     ],
     "essential_skills": [
       "Mathematics",
@@ -22597,7 +24248,10 @@
       "Microsoft SharePoint",
       "Microsoft Visual Basic",
       "Salesforce software",
-      "SAP software"
+      "SAP software",
+      "SAS",
+      "The MathWorks MATLAB",
+      "UNIX"
     ],
     "essential_skills": [
       "Reading Comprehension",
