@@ -7,6 +7,8 @@ import '../services/api_service.dart';
 import '../services/auth_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/career_chat_sheet.dart';
+import '../widgets/recommendation_explanation_card.dart';
+import '../widgets/score_breakdown_dialog.dart';
 import 'role_detail_screen.dart';
 import '../core/auth_gate.dart';
 import 'onboarding_wizard_screen.dart';
@@ -303,27 +305,33 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
               child: const Icon(Icons.explore_rounded, color: Colors.white, size: 20),
             ),
-            const SizedBox(width: 12),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'CareerPath',
-                  style: AppTheme.fontHeading(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 18,
-                    color: AppTheme.textPrimary,
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'CareerPath',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTheme.fontHeading(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 18,
+                      color: AppTheme.textPrimary,
+                    ),
                   ),
-                ),
-                Text(
-                  'Career Readiness Dashboard',
-                  style: AppTheme.fontBody(
-                    fontSize: 11,
-                    color: AppTheme.textSecondary,
-                    fontWeight: FontWeight.w500,
+                  Text(
+                    'Career Readiness Dashboard',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTheme.fontBody(
+                      fontSize: 11,
+                      color: AppTheme.textSecondary,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ],
         ),
@@ -406,7 +414,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
             const SizedBox(height: 24),
 
             // Search & Filter Header
-            Row(
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Text(
                   'Role Explorer',
@@ -416,7 +427,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     color: AppTheme.textPrimary,
                   ),
                 ),
-                const SizedBox(width: 8),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
@@ -647,11 +657,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            spacing: 8,
+            runSpacing: 10,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Expanded(
+              ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: 180),
                 child: Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     InkWell(
                       onTap: _openProfileImageSheet,
@@ -691,7 +706,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ),
                     ),
                     const SizedBox(width: 12),
-                    Expanded(
+                    Flexible(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -720,7 +735,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
@@ -729,6 +743,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
                 ),
                 child: Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     const Icon(Icons.verified_rounded, size: 14, color: AppTheme.accentCyan),
                     const SizedBox(width: 4),
@@ -872,6 +887,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   // -------------------------------------------------------------
   Widget _buildRoleCard(JobRole role) {
     final scoreColor = _getScoreColor(role.readinessScore);
+    final domainInfo = role.resolveDomainRelevance(widget.userProfile.interestDomain);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
@@ -921,7 +937,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           ),
                         ),
                         const SizedBox(height: 4),
-                        Row(
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 4,
+                          crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -938,7 +957,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                 ),
                               ),
                             ),
-                            const SizedBox(width: 8),
                             Text(
                               role.typicalEducation,
                               style: AppTheme.fontBody(fontSize: 11, color: AppTheme.textMuted),
@@ -948,34 +966,102 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ],
                     ),
                   ),
+                  const SizedBox(width: 8),
 
-                  // Readiness Score Progress Ring
-                  Stack(
-                    alignment: Alignment.center,
+                  // Readiness Score Progress Ring + Score Explanation Info Trigger
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      SizedBox(
-                        width: 52,
-                        height: 52,
-                        child: CircularProgressIndicator(
-                          value: role.readinessScore / 100,
-                          backgroundColor: scoreColor.withValues(alpha: 0.15),
-                          valueColor: AlwaysStoppedAnimation<Color>(scoreColor),
-                          strokeWidth: 4.5,
-                        ),
+                      Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          SizedBox(
+                            width: 52,
+                            height: 52,
+                            child: CircularProgressIndicator(
+                              value: role.readinessScore / 100,
+                              backgroundColor: scoreColor.withValues(alpha: 0.15),
+                              valueColor: AlwaysStoppedAnimation<Color>(scoreColor),
+                              strokeWidth: 4.5,
+                            ),
+                          ),
+                          Text(
+                            '${role.readinessScore}%',
+                            style: AppTheme.fontHeading(
+                              fontWeight: FontWeight.w800,
+                              fontSize: 13,
+                              color: scoreColor,
+                            ),
+                          ),
+                        ],
                       ),
-                      Text(
-                        '${role.readinessScore}%',
-                        style: AppTheme.fontHeading(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 13,
-                          color: scoreColor,
+                      const SizedBox(height: 4),
+                      InkWell(
+                        borderRadius: BorderRadius.circular(8),
+                        onTap: () => showScoreBreakdownDialog(context, role),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.info_outline_rounded,
+                                size: 12,
+                                color: AppTheme.primaryIndigo,
+                              ),
+                              const SizedBox(width: 3),
+                              Text(
+                                'Score info',
+                                style: AppTheme.fontBody(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppTheme.primaryIndigo,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ],
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 8),
+
+              // Compact Domain Relevance Label
+              Row(
+                children: [
+                  Icon(
+                    domainInfo.isFallbackMatch
+                        ? Icons.explore_outlined
+                        : domainInfo.isDirectDomainMatch
+                            ? Icons.verified_outlined
+                            : Icons.category_outlined,
+                    size: 13,
+                    color: domainInfo.isFallbackMatch
+                        ? const Color(0xFFB45309)
+                        : domainInfo.isDirectDomainMatch
+                            ? AppTheme.secondaryTeal
+                            : AppTheme.textSecondary,
+                  ),
+                  const SizedBox(width: 5),
+                  Expanded(
+                    child: Text(
+                      domainInfo.label,
+                      style: AppTheme.fontBody(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                        color: domainInfo.isFallbackMatch
+                            ? const Color(0xFF92400E)
+                            : domainInfo.isDirectDomainMatch
+                                ? AppTheme.secondaryTeal
+                                : AppTheme.textSecondary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
 
               // Description preview
               Text(
@@ -1034,9 +1120,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 spacing: 6,
                 runSpacing: 6,
                 children: [
-                  ...role.matchedSkills.take(3).map((s) => _buildBadge(s, isMatched: true)),
-                  ...role.missingSkills.take(3).map((s) => _buildBadge(s, isMatched: false)),
-                  if (role.missingSkills.length > 3)
+                  ...role.uniqueMatchedSkills.take(3).map((s) => _buildBadge(s, isMatched: true)),
+                  ...role.uniqueMissingSkills.take(3).map((s) => _buildBadge(s, isMatched: false)),
+                  if (role.uniqueMissingSkills.length > 3)
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
@@ -1044,11 +1130,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
-                        '+${role.missingSkills.length - 3} more',
+                        '+${role.uniqueMissingSkills.length - 3} more',
                         style: AppTheme.fontBody(fontSize: 11, color: AppTheme.textMuted),
                       ),
                     ),
                 ],
+              ),
+              const SizedBox(height: 12),
+
+              // Expandable Personalized Recommendation Explanation (Collapsed by default)
+              RecommendationExplanationPanel(
+                key: ValueKey('rec_exp_${role.onetCode}_${role.readinessScore}_${role.matchedSkills.length}'),
+                role: role,
+                userProfile: widget.userProfile,
               ),
               const SizedBox(height: 14),
 
@@ -1056,11 +1150,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    '${role.courses.length} Courses • ${role.internships.length} Openings',
-                    style: AppTheme.fontBody(fontSize: 11.5, color: AppTheme.textSecondary),
+                  Flexible(
+                    child: Text(
+                      '${role.courses.length} Courses • ${role.internships.length} Openings',
+                      style: AppTheme.fontBody(fontSize: 11.5, color: AppTheme.textSecondary),
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                   Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
                         'View Roadmap',

@@ -1617,3 +1617,243 @@ def test_stage10_comprehensive_pdf_resume_edge_cases():
     assert r_unauth.status_code == 401
 
 
+# ==============================================================================
+# STAGE 11: EXPLAINABLE RECOMMENDATIONS & ENHANCED SKILL-GAP TESTS
+# ==============================================================================
+def test_stage11_seven_domain_regression_score_and_ranking_parity():
+    """Verify exact ranking and score behavior across all 7 tracks alongside new explanation fields."""
+    from recommendation_engine import RecommendationEngine
+
+    test_cases = [
+        ("Software", ["Python", "SQL", "Docker"]),
+        ("Data", ["Python", "SQL", "Machine Learning"]),
+        ("Cloud & DevOps", ["AWS", "Docker", "Linux"]),
+        ("Cybersecurity", ["Linux", "Networking", "Splunk"]),
+        ("Mechanical", ["AutoCAD", "SolidWorks", "MATLAB"]),
+        ("Civil", ["AutoCAD", "Revit", "Civil 3D"]),
+        ("Electronics", ["C++", "MATLAB", "VHDL"]),
+    ]
+
+    for domain, skills in test_cases:
+        ranked, total = RecommendationEngine.rank_roles(
+            roles=ROLES_DB,
+            student_skills=skills,
+            interest_domain=domain,
+            limit=10,
+        )
+        assert total > 0, f"Domain {domain} returned 0 roles"
+        # Ranking order invariant: (-readiness_score, -len(matched_skills), title)
+        sort_keys = [(-r["readiness_score"], -len(r["matched_skills"]), r["title"]) for r in ranked]
+        assert sort_keys == sorted(sort_keys), f"Ranking order drifted for {domain}"
+        for role in ranked:
+            # Mathematical consistency invariants
+            assert role["is_fallback_match"] is False
+            assert role["domain_relevance"]["status"] == "direct_match"
+            assert role["matched_skill_count"] + role["missing_skill_count"] == role["total_required_skills"]
+            assert role["recommendation_explanation"]["headline"]
+            assert role["recommendation_explanation"]["next_step"]
+            assert role["score_breakdown"]["uses_interests_for_filtering_only"] is True
+            assert role["score_breakdown"]["uses_machine_learning"] is False
+            if role["total_required_skill_weight"] > 0:
+                expected_weighted = int(
+                    round(
+                        min(100.0, max(0.0, (role["matched_skill_weight"] / role["total_required_skill_weight"]) * 100.0))
+                    )
+                )
+                assert role["readiness_score"] == expected_weighted
+            if role["total_required_skills"] > 0:
+                assert 0.0 <= role["skill_coverage_percent"] <= 100.0
+
+
+def test_stage11_explanation_and_skill_gap_edge_cases():
+    """Verify explanation accuracy and skill-gap edge cases (empty, zero-match, full-match, duplicates, aliases, custom, incomplete, fallback)."""
+    from recommendation_engine import RecommendationEngine
+
+    sample_role = {
+        "role_id": 5001,
+        "onet_code": "15-1252.00",
+        "title": "Software Developers",
+        "description": "Design software.",
+        "primary_interest": "Investigative",
+        "typical_education": "Bachelor's Degree",
+        "in_demand_skills": ["Python", "Docker"],
+        "technical_skills": ["Python", "Docker", "Structured query language SQL", "Git"],
+        "essential_skills": ["Critical Thinking"],
+    }
+
+    # 1. No student skills -> no fabricated matches, constructive beginner explanation
+    no_skill_res = RecommendationEngine.match_role(sample_role, student_skills=[], interest_domain="Software")
+    assert no_skill_res["readiness_score"] == 0
+    assert no_skill_res["matched_skill_count"] == 0
+    assert no_skill_res["missing_skill_count"] == 4
+    assert no_skill_res["skill_coverage_percent"] == 0.0
+    assert no_skill_res["recommendation_explanation"]["edge_case"] == "no_student_skills"
+    assert "not yet added skills" in no_skill_res["recommendation_explanation"]["headline"].lower()
+
+    # 2. Custom unknown skills -> 0 score, never inflate match or coverage
+    custom_only = RecommendationEngine.match_role(
+        sample_role,
+        student_skills=["CustomQuantumLang", "ProprietaryToolX"],
+        interest_domain="Software",
+    )
+    assert custom_only["readiness_score"] == 0
+    assert custom_only["matched_skill_count"] == 0
+    assert custom_only["skill_coverage_percent"] == 0.0
+    assert custom_only["recommendation_explanation"]["edge_case"] == "no_matching_skills"
+
+    # 3. Duplicate student skills + skill aliases (py -> Python, SQL -> Structured query language SQL)
+    dup_alias_res = RecommendationEngine.match_role(
+        sample_role,
+        student_skills=["py", "Python", "python", "SQL", "CustomTool"],
+        interest_domain="Software",
+    )
+    # Python (1.5) + SQL (1.0) = 2.5 matched out of 1.5+1.5+1.0+1.0 = 5.0 -> 50% weighted, 2/4 = 50% coverage
+    assert dup_alias_res["matched_skill_count"] == 2
+    assert dup_alias_res["missing_skill_count"] == 2
+    assert dup_alias_res["total_required_skills"] == 4
+    assert dup_alias_res["readiness_score"] == 50
+    assert dup_alias_res["skill_coverage_percent"] == 50.0
+    # Priority ordering puts in-demand 'Docker' (1.5x, High Priority) ahead of 'Git' (1.0x, Standard Priority)
+    assert dup_alias_res["has_priority_differentiation"] is True
+    assert dup_alias_res["priority_missing_skills"][0]["skill"] == "Docker"
+    assert dup_alias_res["priority_missing_skills"][0]["priority_label"] == "High Priority"
+    assert dup_alias_res["priority_missing_skills"][1]["skill"] == "Git"
+    assert dup_alias_res["priority_missing_skills"][1]["priority_label"] == "Standard Priority"
+
+    # 4. Weighted score vs unweighted coverage distinction: only 1 in-demand skill matched out of 2
+    two_skill_role = {
+        "role_id": 5002,
+        "onet_code": "15-1252.00",
+        "title": "Software Developers",
+        "description": "Design software.",
+        "primary_interest": "Investigative",
+        "in_demand_skills": ["Python"],
+        "technical_skills": ["Python", "Git"],
+        "essential_skills": [],
+    }
+    diff_res = RecommendationEngine.match_role(two_skill_role, student_skills=["Python"])
+    assert diff_res["readiness_score"] == 60  # 1.5 / 2.5 = 60%
+    assert diff_res["skill_coverage_percent"] == 50.0  # 1 / 2 = 50%
+    assert diff_res["matched_skill_weight"] == 1.5
+    assert diff_res["total_required_skill_weight"] == 2.5
+
+    # 5. Full match -> 100% match & coverage
+    full_res = RecommendationEngine.match_role(
+        sample_role,
+        student_skills=["Python", "Docker", "SQL", "Git"],
+        interest_domain="Software",
+    )
+    assert full_res["readiness_score"] == 100
+    assert full_res["skill_coverage_percent"] == 100.0
+    assert full_res["missing_skill_count"] == 0
+    assert full_res["recommendation_explanation"]["edge_case"] == "full_match"
+
+    # 6. Duplicate career requirements in synthetic role -> counts deduplicated cleanly
+    dup_req_role = {
+        "role_id": 5003,
+        "onet_code": "15-1252.00",
+        "title": "Test Role",
+        "description": "Test.",
+        "primary_interest": "Investigative",
+        "in_demand_skills": [],
+        "technical_skills": ["Python", "python", "py", "Docker"],
+        "essential_skills": [],
+    }
+    dup_req_res = RecommendationEngine.match_role(dup_req_role, student_skills=["Python"])
+    assert dup_req_res["total_required_skills"] == 2
+    assert dup_req_res["matched_skill_count"] == 1
+    assert dup_req_res["missing_skill_count"] == 1
+    assert dup_req_res["skill_coverage_percent"] == 50.0
+    # Relative priority unavailable when no in_demand_skills differentiation exists
+    assert dup_req_res["has_priority_differentiation"] is False
+    assert "unavailable" in dup_req_res["priority_explanation"].lower()
+
+    # 7. Incomplete role requirements (0 technical skills) -> graceful unavailable coverage
+    empty_req_role = {
+        "role_id": 5004,
+        "onet_code": "99-0000.00",
+        "title": "Emerging Role",
+        "description": "No listed technical requirements.",
+        "primary_interest": "Investigative",
+        "in_demand_skills": [],
+        "technical_skills": [],
+        "essential_skills": [],
+    }
+    incomplete_res = RecommendationEngine.match_role(empty_req_role, student_skills=["Python"])
+    assert incomplete_res["coverage_available"] is False
+    assert incomplete_res["skill_coverage_percent"] is None
+    assert incomplete_res["total_required_skills"] == 0
+    assert incomplete_res["recommendation_explanation"]["edge_case"] == "incomplete_role_requirements"
+
+    # 8. Fallback recommendation explicitly labeled as fallback, never direct domain match
+    fallback_roles, _ = RecommendationEngine.rank_roles(
+        roles=ROLES_DB,
+        student_skills=["Python", "SQL"],
+        interest_domain="Quantum Aeronautics",
+        limit=3,
+    )
+    assert len(fallback_roles) > 0
+    for fr in fallback_roles:
+        assert fr["is_fallback_match"] is True
+        assert fr["domain_relevance"]["status"] == "fallback"
+        assert fr["domain_relevance"]["is_direct_domain_match"] is False
+
+
+def test_stage11_api_recommendations_and_skill_gap_endpoints_isolated():
+    """Verify GET /api/v1/recommendations and GET /api/v1/job-roles/{id}/skills expose accurate per-student explanation data."""
+    app.dependency_overrides[get_current_user] = mock_student_a
+    try:
+        client.put("/api/v1/profile", json={
+            "full_name": "Student Alpha",
+            "academic_year": "3",
+            "interest_domain": "Software",
+            "student_skills": ["Python", "SQL", "Git"],
+            "onboarding_completed": True,
+        })
+        client.put("/api/v1/profile/skills", json={"skills": ["Python", "SQL", "Git"]})
+
+        rec_res = client.get("/api/v1/recommendations?limit=5")
+        assert rec_res.status_code == 200
+        roles = rec_res.json()["roles"]
+        assert len(roles) > 0
+        first = roles[0]
+        assert "recommendation_explanation" in first
+        assert "score_breakdown" in first
+        assert "priority_missing_skills" in first
+        assert "skill_coverage_percent" in first
+        assert first["matched_skill_count"] + first["missing_skill_count"] == first["total_required_skills"]
+
+        role_id = first["role_id"]
+        gap_res = client.get(f"/api/v1/job-roles/{role_id}/skills")
+        assert gap_res.status_code == 200
+        gap = gap_res.json()
+        assert gap["firebase_uid"] == "student_a_uid_111"
+        assert gap["match_score"] == first["match_score"]
+        assert gap["skill_coverage_percent"] == first["skill_coverage_percent"]
+        assert gap["total_required_skills"] == first["total_required_skills"]
+        assert gap["matched_skill_count"] + gap["missing_skill_count"] == gap["total_required_skills"]
+    finally:
+        app.dependency_overrides.clear()
+
+    # Student B with different skills must get Student B's own matches/gaps (zero leakage from Student A)
+    app.dependency_overrides[get_current_user] = mock_student_b
+    try:
+        client.put("/api/v1/profile", json={
+            "full_name": "Student Beta",
+            "academic_year": "2",
+            "interest_domain": "Mechanical",
+            "student_skills": ["AutoCAD"],
+            "onboarding_completed": True,
+        })
+        client.put("/api/v1/profile/skills", json={"skills": ["AutoCAD"]})
+        gap_b = client.get(f"/api/v1/job-roles/{role_id}/skills")
+        assert gap_b.status_code == 200
+        data_b = gap_b.json()
+        assert data_b["firebase_uid"] == "student_b_uid_222"
+        # Student A's Python/SQL/Git must not inflate Student B's AutoCAD profile for that software role
+        assert all("python" not in s.lower() for s in data_b["matched_skills"])
+    finally:
+        app.dependency_overrides.clear()
+
+
+
