@@ -1099,7 +1099,7 @@ def career_chat(
         known_str = ", ".join(student_skills) if student_skills else "foundational tools"
         reply_lines.append(f"👋 **Hi {domain} Explorer!** (Year {year} Student)\n")
         reply_lines.append(
-            f"I evaluated your profile against our **O*NET Career Database**. Current recorded skills: **{known_str}**.\n\n"
+            f"I evaluated your profile against our **CareerPath Occupational Catalog**. Current recorded skills: **{known_str}**.\n\n"
             "Key recommendations:\n"
             f"• **Target Role Fit**: Your strongest alignment is in **{domain} Engineering**.\n"
             "• **Skill Acceleration**: Adding **Docker**, **Cloud Services**, and **System Design** yields the highest leap in interview callbacks.\n"

@@ -23,15 +23,25 @@ SOFTWARE.
 --------------------------------------------------------------------------------
 Third-Party Datasets and Attribution Notice
 --------------------------------------------------------------------------------
-This software incorporates occupational data from the O*NET 28.0 Database
-developed under the sponsorship of the U.S. Department of Labor, Employment
-and Training Administration (USDOL/ETA) by the National Center for O*NET
-Development.
+This software incorporates occupational and skill data processed and adapted
+from the O*NET(R) 28.0 Database developed under the sponsorship of the
+U.S. Department of Labor, Employment and Training Administration (USDOL/ETA)
+by the National Center for O*NET Development:
+https://www.onetcenter.org/database.html
 
-The O*NET database is licensed under the Creative Commons Attribution 4.0
-International License (CC BY 4.0).
-To view a copy of this license, visit:
+CareerPath normalizes and structures occupational titles, technical skill lists,
+education requirements, and RIASEC interest classifications derived from the
+original dataset into master_roles.json and skills_dictionary.json.
+
+The O*NET(R) 28.0 Database is licensed under the Creative Commons Attribution
+4.0 International License (CC BY 4.0):
 https://creativecommons.org/licenses/by/4.0/
+Official O*NET Database License:
+https://www.onetcenter.org/license_db.html
+
+O*NET(R) is a trademark of USDOL/ETA. Use of O*NET(R) data does not imply
+endorsement, sponsorship, or certification by USDOL/ETA or the National Center
+for O*NET Development.
 
 The MIT License applies strictly to the CareerPath application source code,
 architecture, algorithms, and documentation.

@@ -42,7 +42,7 @@ class _CareerChatSheetState extends State<CareerChatSheet> with TickerProviderSt
       ChatMessage(
         id: 'msg_welcome',
         text: '👋 **Hello ${widget.userProfile.name}!** I am your **CareerPath AI Advisor**.\n\n'
-            'I have indexed your profile (**Year ${widget.userProfile.academicYear} • ${widget.userProfile.interestDomain}** with **${widget.userProfile.skills.length} skills**) against 900+ O*NET career roles.\n\n'
+            'I have indexed your profile (**Year ${widget.userProfile.academicYear} • ${widget.userProfile.interestDomain}** with **${widget.userProfile.skills.length} skills**) against 900+ standardized career roles.\n\n'
             'How can I guide your career journey today? You can ask me what to learn next, how to close skill gaps, or test job matching!',
         isUser: false,
         timestamp: DateTime.now(),
@@ -94,7 +94,7 @@ class _CareerChatSheetState extends State<CareerChatSheet> with TickerProviderSt
         profile: widget.userProfile,
       );
 
-      final replyText = res['reply'] as String? ?? 'I reviewed your query against the O*NET database.';
+      final replyText = res['reply'] as String? ?? 'I reviewed your query against the career catalog.';
       final suggestedRoles = res['suggested_roles'] as List<dynamic>?;
       final quickReplies = (res['quick_replies'] as List<dynamic>?)?.map((e) => e.toString()).toList();
 
@@ -417,7 +417,7 @@ class _CareerChatSheetState extends State<CareerChatSheet> with TickerProviderSt
                       if (msg.suggestedRoles != null && msg.suggestedRoles!.isNotEmpty) ...[
                         const Divider(height: 24),
                         Text(
-                          'Suggested Roles from O*NET Database:',
+                          'Suggested Career Roles:',
                           style: AppTheme.fontBody(
                             fontWeight: FontWeight.w700,
                             fontSize: 12,
@@ -590,7 +590,7 @@ class _CareerChatSheetState extends State<CareerChatSheet> with TickerProviderSt
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'CareerPath AI is analyzing O*NET roles',
+                  'CareerPath AI is analyzing career roles',
                   style: AppTheme.fontBody(fontSize: 12, color: AppTheme.textSecondary, fontWeight: FontWeight.w500),
                 ),
                 const SizedBox(width: 8),

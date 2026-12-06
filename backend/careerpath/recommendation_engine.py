@@ -203,7 +203,7 @@ def build_roadmap(title: str, missing_skills: List[str], year: int) -> List[str]
     """Builds year-aware structured learning roadmap combining skill-gap personalization and academic-year milestones."""
     if missing_skills:
         skill_focus = ", ".join(missing_skills[:3])
-        gap_clause = f"prioritizing missing O*NET role skills: {skill_focus}"
+        gap_clause = f"prioritizing missing role skills: {skill_focus}"
     else:
         skill_focus = f"advanced {title} architecture & production systems"
         gap_clause = f"building deeper mastery in {skill_focus}"
@@ -286,10 +286,10 @@ class RecommendationEngine:
                 "status": "fallback",
                 "label": "Broader catalog exploration result",
                 "detail": (
-                    f"Shown as a general O*NET catalog suggestion ranked by your skills because "
+                    f"Shown as a general occupational catalog suggestion ranked by your skills because "
                     f"no roles matched your '{clean_domain}' filter directly."
                     if clean_domain
-                    else "Shown from the general O*NET career catalog ranked by your skills."
+                    else "Shown from the general occupational career catalog ranked by your skills."
                 ),
                 "is_direct_domain_match": False,
                 "is_fallback_match": True,
@@ -299,8 +299,8 @@ class RecommendationEngine:
         if not clean_domain or lower_domain == "all":
             return {
                 "status": "all_domains",
-                "label": "General O*NET catalog match",
-                "detail": "Evaluated across all career domains in the O*NET catalog.",
+                "label": "General career catalog match",
+                "detail": "Evaluated across all career domains in the occupational catalog.",
                 "is_direct_domain_match": False,
                 "is_fallback_match": False,
                 "selected_domain": clean_domain or None,
@@ -444,7 +444,7 @@ class RecommendationEngine:
                     "weight": item["weight"],
                     "is_in_demand": item["is_in_demand"],
                     "reason": (
-                        "O*NET In-Demand skill (1.5x score weight)"
+                        "In-demand skill requirement (1.5x score weight)"
                         if item["is_in_demand"]
                         else "Required technical skill (1.0x score weight)"
                     ),
@@ -452,7 +452,7 @@ class RecommendationEngine:
                 for idx, item in enumerate(sorted_missing_details)
             ]
             priority_explanation = (
-                "Prioritized using O*NET in-demand flags and scoring weights: In-Demand skills (1.5x weight) "
+                "Prioritized using in-demand skill flags and scoring weights: In-Demand skills (1.5x weight) "
                 "are labeled High Priority ahead of Standard technical skills (1.0x weight), with alphabetical tie-breaking. "
                 "This reflects relative importance rather than a mandatory learning prerequisite sequence."
             )
@@ -469,12 +469,12 @@ class RecommendationEngine:
                     "priority_rank": idx + 1,
                     "weight": 1.0,
                     "is_in_demand": False,
-                    "reason": "Equal weight technical requirement (no in-demand differentiation in O*NET data)",
+                    "reason": "Equal weight technical requirement (no in-demand differentiation for this role)",
                 }
                 for idx, item in enumerate(sorted_missing_details)
             ]
             priority_explanation = (
-                "Relative learning priority is unavailable for this role because its O*NET record does not "
+                "Relative learning priority is unavailable for this role because its occupational record does not "
                 "distinguish in-demand weights (all required technical skills carry equal 1.0x weight). "
                 "Missing skills are shown in neutral alphabetical order."
             )
@@ -537,7 +537,7 @@ class RecommendationEngine:
         if not coverage_available:
             edge_case = "incomplete_role_requirements"
             headline = (
-                f"The O*NET record for {title} currently has incomplete technical skill requirements, "
+                f"The occupational profile for {title} currently has incomplete technical skill requirements, "
                 "so weighted skill overlap cannot be calculated."
             )
             next_step = (
@@ -573,7 +573,7 @@ class RecommendationEngine:
                 f"existing {matched_phrase} skills.{domain_clause}"
             )
             next_step = (
-                "All listed O*NET technical requirements for this role align with your profile. "
+                "All listed technical skill requirements for this role align with your profile. "
                 "Focus on applied projects and interview preparation."
             )
         else:
@@ -620,7 +620,7 @@ class RecommendationEngine:
             f"Matched weight {matched_w_round:g} / Total required weight {total_w_round:g} "
             f"= {readiness_score}% weighted skill match."
             if total_w_round > 0
-            else "No required technical skill weights are available in this O*NET entry (score defaults to 0%)."
+            else "No required technical skill weights are available for this role (score defaults to 0%)."
         )
         score_breakdown = {
             "formula": "round((matched_skill_weight / total_required_skill_weight) * 100)",
@@ -635,7 +635,7 @@ class RecommendationEngine:
             "summary": score_summary,
             "notes": [
                 "Computed deterministically from normalized skill overlap (exact match, canonical aliases, compound splits like HTML/CSS, and word-boundary matches).",
-                "O*NET in-demand skills carry 1.5x weight; standard technical skills carry 1.0x weight.",
+                "In-demand required skills carry 1.5x weight; standard technical skills carry 1.0x weight.",
                 "Selected career domain interests filter which occupations are displayed (or trigger general catalog fallback) and do not add bonus score points.",
                 "Skill coverage measures unweighted matched required skills divided by unique required skills, so it can differ from the weighted match score.",
                 "A higher score reflects technical skill alignment only and does not guarantee employment or career success.",

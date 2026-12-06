@@ -222,5 +222,7 @@ pytest test_backend.py -v
 
 ## 10. Dataset Attribution & Licensing
 
-- **O\*NET Database:** This project incorporates occupational and skill data from the **O\*NET 28.0 Database** by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA). Used under the [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) license.
+- **Occupational Dataset Attribution:** This application includes information from the **O\*NET® 28.0 Database** by the **U.S. Department of Labor, Employment and Training Administration (USDOL/ETA)** ([Original Dataset](https://www.onetcenter.org/database.html)). Used under the [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) license ([Official Database License](https://www.onetcenter.org/license_db.html)).
+- **Adaptation Disclosure:** CareerPath processes, structures, and normalizes occupational titles, technical skill mappings, typical education levels, and RIASEC interest classifications derived from the O\*NET® 28.0 Database into `master_roles.json` and `skills_dictionary.json`.
+- **Trademark & Non-Endorsement Notice:** O\*NET® is a trademark of USDOL/ETA. USDOL/ETA has not reviewed, sponsored, endorsed, or certified CareerPath.
 - **Source Code License:** Open source under the terms of the MIT License (see `LICENSE` file).

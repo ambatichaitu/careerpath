@@ -6,6 +6,7 @@ import '../models/models.dart';
 import '../services/api_service.dart';
 import '../services/auth_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/about_careerpath_dialog.dart';
 import '../widgets/career_chat_sheet.dart';
 import '../widgets/recommendation_explanation_card.dart';
 import '../widgets/score_breakdown_dialog.dart';
@@ -354,6 +355,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
             },
           ),
           IconButton(
+            tooltip: 'About CareerPath & Data Sources',
+            icon: const Icon(Icons.info_outline_rounded, color: AppTheme.textSecondary),
+            onPressed: () => showAboutCareerPathDialog(context),
+          ),
+          IconButton(
             tooltip: 'Sign Out',
             icon: const Icon(Icons.logout_rounded, color: AppTheme.textSecondary),
             onPressed: () async {
@@ -400,7 +406,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'Showing general O*NET catalog recommendations ranked by your skills because "${widget.userProfile.interestDomain}" has no direct curated filter.',
+                        'Showing general occupational catalog recommendations ranked by your skills because "${widget.userProfile.interestDomain}" has no direct curated filter.',
                         style: AppTheme.fontBody(fontSize: 12, color: AppTheme.textPrimary),
                       ),
                     ),
@@ -503,6 +509,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
               _buildEmptyState()
             else
               ..._filteredRoles.map((role) => _buildRoleCard(role)),
+
+            const SizedBox(height: 12),
+            Center(
+              child: TextButton.icon(
+                onPressed: () => showAboutCareerPathDialog(context),
+                icon: const Icon(Icons.info_outline_rounded, size: 15),
+                label: Text(
+                  'About CareerPath • Data Sources & Attribution',
+                  style: AppTheme.fontBody(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.textSecondary,
+                  ),
+                ),
+              ),
+            ),
           ],
         ),
       ),
@@ -657,102 +679,67 @@ class _DashboardScreenState extends State<DashboardScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Wrap(
-            spacing: 8,
-            runSpacing: 10,
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
+          Row(
             children: [
-              ConstrainedBox(
-                constraints: const BoxConstraints(minWidth: 180),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
+              InkWell(
+                onTap: _openProfileImageSheet,
+                borderRadius: BorderRadius.circular(24),
+                child: Stack(
                   children: [
-                    InkWell(
-                      onTap: _openProfileImageSheet,
-                      borderRadius: BorderRadius.circular(24),
-                      child: Stack(
-                        children: [
-                          CircleAvatar(
-                            radius: 22,
-                            backgroundColor: Colors.white.withValues(alpha: 0.25),
-                            backgroundImage: _profileImageUrl != null ? NetworkImage(_profileImageUrl!) : null,
-                            child: _profileImageUrl == null
-                                ? Text(
-                                    widget.userProfile.name.isNotEmpty
-                                        ? widget.userProfile.name[0].toUpperCase()
-                                        : 'S',
-                                    style: AppTheme.fontHeading(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.w800,
-                                      fontSize: 16,
-                                    ),
-                                  )
-                                : null,
-                          ),
-                          Positioned(
-                            bottom: 0,
-                            right: 0,
-                            child: Container(
-                              padding: const EdgeInsets.all(2),
-                              decoration: const BoxDecoration(
-                                color: AppTheme.primaryIndigo,
-                                shape: BoxShape.circle,
+                    CircleAvatar(
+                      radius: 22,
+                      backgroundColor: Colors.white.withValues(alpha: 0.25),
+                      backgroundImage: _profileImageUrl != null ? NetworkImage(_profileImageUrl!) : null,
+                      child: _profileImageUrl == null
+                          ? Text(
+                              widget.userProfile.name.isNotEmpty
+                                  ? widget.userProfile.name[0].toUpperCase()
+                                  : 'S',
+                              style: AppTheme.fontHeading(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 16,
                               ),
-                              child: const Icon(Icons.camera_alt, size: 10, color: Colors.white),
-                            ),
-                          ),
-                        ],
-                      ),
+                            )
+                          : null,
                     ),
-                    const SizedBox(width: 12),
-                    Flexible(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Hi, ${widget.userProfile.name}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTheme.fontHeading(
-                              color: Colors.white,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          Text(
-                            'Year ${widget.userProfile.academicYear} Student • ${widget.userProfile.interestDomain}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTheme.fontBody(
-                              color: Colors.white.withValues(alpha: 0.85),
-                              fontSize: 12,
-                            ),
-                          ),
-                        ],
+                    Positioned(
+                      bottom: 0,
+                      right: 0,
+                      child: Container(
+                        padding: const EdgeInsets.all(2),
+                        decoration: const BoxDecoration(
+                          color: AppTheme.primaryIndigo,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(Icons.camera_alt, size: 10, color: Colors.white),
                       ),
                     ),
                   ],
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.verified_rounded, size: 14, color: AppTheme.accentCyan),
-                    const SizedBox(width: 4),
                     Text(
-                      'O*NET Verified',
-                      style: AppTheme.fontBody(
+                      'Hi, ${widget.userProfile.name}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTheme.fontHeading(
                         color: Colors.white,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      'Year ${widget.userProfile.academicYear} Student • ${widget.userProfile.interestDomain}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTheme.fontBody(
+                        color: Colors.white.withValues(alpha: 0.85),
+                        fontSize: 12,
                       ),
                     ),
                   ],
@@ -795,7 +782,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           child: _buildStatCard(
             title: 'Roles Found',
             value: '${_allRoles.length}',
-            subtitle: 'O*NET database matches',
+            subtitle: 'Matched career roles',
             icon: Icons.work_outline_rounded,
             color: AppTheme.primaryIndigo,
           ),
