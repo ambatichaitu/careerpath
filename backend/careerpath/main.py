@@ -14,6 +14,7 @@ from security import get_current_user, get_current_verified_user, AuthenticatedU
 from database import (
     get_student_profile,
     upsert_student_profile,
+    ensure_student_profile_exists,
     get_student_skills,
     set_student_skills,
     get_student_interests,
@@ -43,7 +44,7 @@ from recommendation_engine import RecommendationEngine, is_skill_match, build_ro
 app = FastAPI(
     title="CareerPath Recommendation & Guidance API",
     description="Backend API providing Firebase-authenticated access to O*NET role matching, resume parsing, and interactive AI career advising.",
-    version="2.4.0"
+    version="2.4.1"
 )
 
 @app.exception_handler(DatabaseUnavailableError)
@@ -222,7 +223,7 @@ def root():
     db_status = check_db_health()
     return {
         "app": "CareerPath Recommendation & Guidance API",
-        "version": "2.4.0",
+        "version": "2.4.1",
         "status": "online",
         "auth_provider": "Firebase Authentication",
         "database_provider": db_status["provider"],
@@ -498,7 +499,14 @@ async def upload_student_resume(
     pdf_bytes = await file.read()
     orig_name = file.filename or "resume.pdf"
 
-    # 1. Validate and save to Supabase Storage + PostgreSQL metadata with rollback
+    # 1. Ensure parent student_profiles row exists (new onboarding students upload before final save)
+    await run_in_threadpool(
+        ensure_student_profile_exists,
+        firebase_uid=auth_user.uid,
+        email=auth_user.email,
+    )
+
+    # 2. Validate and save to Supabase Storage + PostgreSQL metadata with rollback
     record = await run_in_threadpool(
         StorageService.save_student_resume,
         firebase_uid=auth_user.uid,
@@ -506,7 +514,7 @@ async def upload_student_resume(
         original_filename=orig_name
     )
 
-    # 2. Extract skills from validated PDF bytes without false-positive substring matches
+    # 3. Extract skills from validated PDF bytes without false-positive substring matches
     try:
         extracted = await run_in_threadpool(extract_skills_from_pdf_bytes, pdf_bytes, SKILLS_DICT)
     except Exception as e:
@@ -589,6 +597,12 @@ async def upload_profile_image(
     """
     image_bytes = await file.read()
     orig_name = file.filename or "profile.jpg"
+
+    await run_in_threadpool(
+        ensure_student_profile_exists,
+        firebase_uid=auth_user.uid,
+        email=auth_user.email,
+    )
 
     record = await run_in_threadpool(
         StorageService.save_student_profile_image,

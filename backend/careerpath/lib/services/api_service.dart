@@ -481,8 +481,8 @@ class ApiService {
         http.MultipartFile.fromBytes('file', bytes, filename: filename),
       );
 
-      final streamedResponse = await request.send().timeout(const Duration(seconds: 40));
-      final response = await http.Response.fromStream(streamedResponse).timeout(const Duration(seconds: 40));
+      final streamedResponse = await request.send().timeout(const Duration(seconds: 60));
+      final response = await http.Response.fromStream(streamedResponse).timeout(const Duration(seconds: 60));
 
       _checkResponseErrors(response, 'Failed to upload and analyze resume.');
       return jsonDecode(response.body) as Map<String, dynamic>;
@@ -558,8 +558,8 @@ class ApiService {
         http.MultipartFile.fromBytes('file', bytes, filename: filename),
       );
 
-      final streamedResponse = await request.send().timeout(const Duration(seconds: 40));
-      final response = await http.Response.fromStream(streamedResponse).timeout(const Duration(seconds: 40));
+      final streamedResponse = await request.send().timeout(const Duration(seconds: 60));
+      final response = await http.Response.fromStream(streamedResponse).timeout(const Duration(seconds: 60));
 
       _checkResponseErrors(response, 'Failed to upload profile picture.');
       _cachedProfileImageUrl = null;

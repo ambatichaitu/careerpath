@@ -34,6 +34,7 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
   final TextEditingController _customSkillController = TextEditingController();
   String? _resumeStatusMessage;
   bool _isUploadingResume = false;
+  bool _isPickingResume = false;
   bool _loadingResumes = false;
   List<Map<String, dynamic>> _uploadedResumes = [];
 
@@ -101,7 +102,7 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
     });
   }
 
-  Future<void> _loadUploadedResumes() async {
+  Future<void> _loadUploadedResumes({bool silentError = false}) async {
     if (_loadingResumes) return;
     setState(() => _loadingResumes = true);
     try {
@@ -114,12 +115,14 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _loadingResumes = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Could not load saved resumes: $e'),
-          backgroundColor: AppTheme.accentRose,
-        ),
-      );
+      if (!silentError) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Could not load saved resumes: $e'),
+            backgroundColor: AppTheme.accentRose,
+          ),
+        );
+      }
     }
   }
 
@@ -306,7 +309,8 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
 
   // Stage 4: Pick and Upload PDF Resume with PyMuPDF Extraction & Skill Confirmation
   Future<void> _pickAndUploadResumePdf() async {
-    if (_isUploadingResume) return;
+    if (_isUploadingResume || _isPickingResume) return;
+    _isPickingResume = true;
 
     try {
       final files = await FilePicker.pickFiles(
@@ -317,13 +321,37 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
       if (files.isEmpty) return;
 
       final file = files.first;
+      if (!file.name.toLowerCase().endsWith('.pdf')) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Only PDF (.pdf) resume files are supported.'),
+            backgroundColor: AppTheme.accentRose,
+          ),
+        );
+        return;
+      }
+
       final bytes = await file.readAsBytes();
 
       if (bytes.isEmpty) {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Could not read the selected PDF resume.'),
+            content: Text('Could not read the selected PDF resume (file is empty).'),
+            backgroundColor: AppTheme.accentRose,
+          ),
+        );
+        return;
+      }
+
+      const maxResumeBytes = 5 * 1024 * 1024;
+      if (bytes.length > maxResumeBytes) {
+        if (!mounted) return;
+        final sizeMb = (bytes.length / (1024 * 1024)).toStringAsFixed(1);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Resume ($sizeMb MB) exceeds the 5 MB upload limit.'),
             backgroundColor: AppTheme.accentRose,
           ),
         );
@@ -342,13 +370,13 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
       setState(() {
         _isUploadingResume = false;
       });
-      _loadUploadedResumes();
+      _loadUploadedResumes(silentError: true);
 
       if (extractedSkills.isNotEmpty) {
         _showSkillReviewDialog(extractedSkills, file.name);
       } else {
         setState(() {
-          _resumeStatusMessage = 'Uploaded "${file.name}" to private storage. No matching starter skills detected.';
+          _resumeStatusMessage = 'Uploaded "${file.name}" to private storage. No matching O*NET skills detected.';
         });
       }
     } catch (e) {
@@ -362,6 +390,8 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
           backgroundColor: AppTheme.accentRose,
         ),
       );
+    } finally {
+      _isPickingResume = false;
     }
   }
 

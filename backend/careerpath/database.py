@@ -337,6 +337,59 @@ def upsert_student_profile(firebase_uid: str, data: Dict[str, Any]) -> Dict[str,
     else:
         raise DatabaseUnavailableError("Supabase PostgreSQL connection is unavailable.")
 
+
+def ensure_student_profile_exists(
+    firebase_uid: str,
+    email: str = "",
+    full_name: str = "",
+) -> None:
+    """
+    Guarantees a minimal parent student_profiles row exists before writing child records
+    (such as student_files during pre-completion onboarding uploads) without overwriting
+    any existing student profile or marking onboarding complete.
+    """
+    if not firebase_uid:
+        raise ValueError("firebase_uid is required")
+
+    now_iso = datetime.now(timezone.utc).isoformat()
+    stub_record = {
+        "firebase_uid": firebase_uid,
+        "full_name": (full_name or "").strip() or "Student",
+        "email": (email or "").strip() or f"{firebase_uid}@student.careerpath.local",
+        "college_name": "",
+        "branch": "",
+        "academic_year": "1",
+        "onboarding_completed": False,
+        "created_at": now_iso,
+        "updated_at": now_iso,
+    }
+
+    client = get_supabase_client()
+    if client is not None:
+        try:
+            existing = (
+                client.table("student_profiles")
+                .select("firebase_uid")
+                .eq("firebase_uid", firebase_uid)
+                .limit(1)
+                .execute()
+            )
+            if existing.data and len(existing.data) > 0:
+                return
+            (
+                client.table("student_profiles")
+                .upsert(stub_record, on_conflict="firebase_uid", ignore_duplicates=True)
+                .execute()
+            )
+        except Exception as e:
+            _raise_for_db_exception(e, "Error ensuring student profile record")
+    elif is_explicit_test_mode():
+        if firebase_uid not in _mock_profiles:
+            _mock_profiles[firebase_uid] = stub_record
+    else:
+        raise DatabaseUnavailableError("Supabase PostgreSQL connection is unavailable.")
+
+
 # -----------------------------------------------------------------------------
 # Student Skills Operations
 # -----------------------------------------------------------------------------
@@ -522,6 +575,10 @@ def create_file_record(file_data: Dict[str, Any]) -> Dict[str, Any]:
         except Exception as e:
             _raise_for_db_exception(e, "Error creating file metadata in Supabase")
     elif is_explicit_test_mode():
+        if file_data["firebase_uid"] not in _mock_profiles:
+            raise RuntimeError(
+                f"Foreign key violation: firebase_uid={file_data['firebase_uid']} is not present in student_profiles."
+            )
         _mock_files[file_id] = record
         return record
     else:
