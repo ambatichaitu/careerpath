@@ -1458,3 +1458,162 @@ def test_stage9_additional_routes_and_update_profile_isolation():
         app.dependency_overrides.clear()
 
 
+def test_stage10_fresh_onboarding_resume_and_image_without_prior_profile():
+    """Stage 10: Fresh onboarding student with no student_profiles row can upload PDF resume and image cleanly."""
+    import io
+    from PIL import Image
+    from database import create_file_record
+
+    # Direct file record insert without parent profile must enforce FK guard even in mock mode
+    try:
+        create_file_record({
+            "firebase_uid": "orphan_no_profile_uid",
+            "bucket_name": "resumes",
+            "storage_path": "orphan_no_profile_uid/test.pdf",
+            "original_filename": "test.pdf",
+            "content_type": "application/pdf",
+            "file_size_bytes": 100,
+            "file_category": "resume",
+        })
+        assert False, "Expected FK guard error when firebase_uid is missing from student_profiles"
+    except RuntimeError as fk_err:
+        assert "Foreign key violation" in str(fk_err)
+
+    fresh_uid = "fresh_wizard_student_uid_001"
+    mock_fresh = lambda: AuthenticatedUser(
+        uid=fresh_uid,
+        email="fresh.wizard@student.edu",
+        email_verified=True,
+        claims={"uid": fresh_uid, "email": "fresh.wizard@student.edu", "email_verified": True},
+    )
+
+    app.dependency_overrides[get_current_user] = mock_fresh
+    try:
+        # 1. Confirm student has no profile yet
+        r_missing = client.get("/api/v1/profile")
+        assert r_missing.status_code == 404
+
+        # 2. Upload resume BEFORE final onboarding profile save (mirrors OnboardingWizardScreen Step 3)
+        pdf_bytes = generate_test_pdf("Candidate skilled in Python, React, SQL, and Docker.")
+        r_up = client.post(
+            "/api/v1/resumes",
+            files={"file": ("Fresh Student Resume.pdf", pdf_bytes, "application/pdf")},
+        )
+        assert r_up.status_code == 200, r_up.text
+        data = r_up.json()
+        assert data["status"] == "completed"
+        assert "Python" in data["extracted_skills"]
+        assert "React" in data["extracted_skills"]
+        assert "SQL" in data["extracted_skills"]
+        assert "Docker" in data["extracted_skills"]
+
+        # 3. Onboarding status must STILL be incomplete until user finishes Step 3 wizard submit
+        r_status = client.get("/api/v1/profile/onboarding-status")
+        assert r_status.status_code == 200
+        assert r_status.json()["onboarding_completed"] is False
+
+        # 4. Profile image upload also works for fresh onboarding UID
+        buf = io.BytesIO()
+        Image.new("RGB", (64, 64), color=(15, 23, 42)).save(buf, format="PNG")
+        r_img = client.post(
+            "/api/v1/profile-image",
+            files={"file": ("avatar.png", buf.getvalue(), "image/png")},
+        )
+        assert r_img.status_code == 200
+
+        # 5. Completing onboarding updates same profile cleanly while keeping uploaded resume
+        r_complete = client.put("/api/v1/profile", json={
+            "full_name": "Fresh Wizard",
+            "college_name": "Engineering Institute",
+            "branch": "CSE",
+            "academic_year": "2",
+            "interest_domain": "Software",
+            "student_skills": ["Python", "React", "SQL", "Docker"],
+            "onboarding_completed": True,
+        })
+        assert r_complete.status_code == 200
+        assert client.get("/api/v1/profile/onboarding-status").json()["onboarding_completed"] is True
+        assert len(client.get("/api/v1/resumes").json()["resumes"]) == 1
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_stage10_comprehensive_pdf_resume_edge_cases():
+    """Stage 10: Verify multi-page, spaced filenames, empty-skill PDFs, encrypted PDFs, error codes, and lifecycle."""
+    app.dependency_overrides[get_current_user] = mock_student_a
+    try:
+        # 1. Valid multi-page PDF with filename containing spaces and parentheses
+        doc_multi = fitz.open()
+        doc_multi.new_page().insert_text((50, 50), "John Doe Resume\nSoftware Engineer")
+        doc_multi.new_page().insert_text((50, 50), "Experience: Kubernetes, PostgreSQL, TypeScript")
+        multi_bytes = doc_multi.tobytes()
+        doc_multi.close()
+
+        r_multi = client.post(
+            "/api/v1/resumes",
+            files={"file": ("John Doe Resume (2026).pdf", multi_bytes, "application/pdf")},
+        )
+        assert r_multi.status_code == 200
+        multi_id = r_multi.json()["resume_id"]
+        assert "Kubernetes" in r_multi.json()["extracted_skills"]
+        assert "PostgreSQL" in r_multi.json()["extracted_skills"]
+
+        # 2. Download signed URL + delete lifecycle
+        r_dl = client.get(f"/api/v1/resumes/{multi_id}/download")
+        assert r_dl.status_code == 200 and "download_url" in r_dl.json()
+
+        # 3. PDF with no recognizable skills still uploads cleanly
+        no_skill_pdf = generate_test_pdf("Dedicated learner with strong teamwork and communication.")
+        r_none = client.post(
+            "/api/v1/resumes",
+            files={"file": ("plain_bio.pdf", no_skill_pdf, "application/pdf")},
+        )
+        assert r_none.status_code == 200
+        assert r_none.json()["extracted_skills"] == []
+        plain_id = r_none.json()["resume_id"]
+
+        # 4. Unsupported extension (.txt) rejected
+        r_txt = client.post(
+            "/api/v1/resumes",
+            files={"file": ("notes.txt", b"Python SQL", "text/plain")},
+        )
+        assert r_txt.status_code == 400
+
+        # 5. Encrypted / password-protected PDF rejected cleanly
+        doc_enc = fitz.open()
+        doc_enc.new_page().insert_text((50, 50), "Secret Resume")
+        enc_bytes = doc_enc.tobytes(
+            encryption=fitz.PDF_ENCRYPT_AES_256,
+            user_pw="secret123",
+            owner_pw="owner123",
+        )
+        doc_enc.close()
+        r_enc = client.post(
+            "/api/v1/resumes",
+            files={"file": ("protected.pdf", enc_bytes, "application/pdf")},
+        )
+        assert r_enc.status_code == 400
+        assert "encrypted" in r_enc.json()["detail"].lower()
+
+        # 6. Cross-student isolation check on uploaded resume
+        app.dependency_overrides[get_current_user] = mock_student_b
+        assert client.get(f"/api/v1/resumes/{multi_id}/download").status_code == 404
+        assert client.delete(f"/api/v1/resumes/{multi_id}").status_code == 404
+
+        # 7. Student A deletes both resumes cleanly
+        app.dependency_overrides[get_current_user] = mock_student_a
+        assert client.delete(f"/api/v1/resumes/{multi_id}").status_code == 200
+        assert client.delete(f"/api/v1/resumes/{plain_id}").status_code == 200
+        assert len(client.get("/api/v1/resumes").json()["resumes"]) == 0
+    finally:
+        app.dependency_overrides.clear()
+
+    # 8. Invalid / expired token rejected (401)
+    r_unauth = client.post(
+        "/api/v1/resumes",
+        files={"file": ("resume.pdf", generate_test_pdf("Python"), "application/pdf")},
+        headers={"Authorization": "Bearer expired.invalid.jwt"},
+    )
+    assert r_unauth.status_code == 401
+
+

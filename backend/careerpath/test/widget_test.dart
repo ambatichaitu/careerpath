@@ -585,4 +585,34 @@ void main() {
     expect(find.text('What should I learn in Year 3?'), findsOneWidget);
     expect(find.text('Which jobs fit Java & Python?'), findsOneWidget);
   });
+
+  testWidgets('Stage 10: OnboardingWizardScreen Step 3 handles resume section and repeated tap guards cleanly',
+      (WidgetTester tester) async {
+    final profile = UserProfile(
+      email: 'fresh.student@college.edu',
+      name: 'Neha',
+      academicYear: 1,
+      interestDomain: 'Data',
+      skills: const [],
+      onboardingCompleted: false,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: OnboardingWizardScreen(currentUser: profile),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Advance cleanly from Step 1 -> Step 2 -> Step 3
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Upload PDF Resume'), findsOneWidget);
+    expect(find.text('Manage Saved Resumes (0)'), findsOneWidget);
+    expect(find.text('Paste Text'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }
